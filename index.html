@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lớp Chuyên Toán Thầy Võ Quang Mẫn — Chuyên Quốc Học Huế & HSG Toán THCS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX 0.16.9 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        quochoc: {
+                            700: '#991b1b',
+                            800: '#7f1d1d',
+                            900: '#450a0a',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#060a14',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif; }
+        .quochoc-hero-bg {
+            background-color: #0f172a;
+            background-image:
+                linear-gradient(to right, rgba(217, 119, 6, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(217, 119, 6, 0.08) 1px, transparent 1px),
+                radial-gradient(circle at 85% 15%, rgba(153, 27, 27, 0.58) 0%, transparent 52%),
+                radial-gradient(circle at 15% 85%, rgba(127, 29, 29, 0.5) 0%, transparent 55%);
+            background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+        }
+        .quochoc-banner {
+            background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 50%, #0f172a 100%);
+        }
+        .katex-display { margin: 0.65em 0 !important; overflow-x: auto; overflow-y: hidden; }
+        .katex { font-size: 1.04em; }
+        .latex-rich-content ul { list-style-type: disc; padding-left: 1.4rem; margin: 0.4rem 0; }
+        .latex-rich-content li { margin-bottom: 0.3rem; }
+        body.focus-mode #exam-aside { display: none !important; }
+        body.focus-mode #exam-main-col { grid-column: span 12 / span 12 !important; max-width: 900px; margin: 0 auto; }
+    </style>
+</head>
+<body class="antialiased selection:bg-quochoc-800 selection:text-white">
+
+    <!-- Toast Notifications -->
+    <div id="toast-box" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Modal Xác Nhận Thao Tác -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-2">Xác nhận</h3>
+            <p id="confirm-msg" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-2.5">
+                <button type="button" id="confirm-btn-cancel" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
+                <button type="button" id="confirm-btn-ok" class="px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-quochoc-800 hover:bg-quochoc-700">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cẩm Nang Công Thức Toán Chuyên (Dùng trong Phòng Thi Trực Tuyến) -->
+    <div id="handbook-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-quochoc-900 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Tra Cứu Nhanh Trong Phòng Thi</span>
+                    <h3 class="text-base sm:text-lg font-extrabold">Cẩm Nang Công Thức Toán Chuyên THCS (5 Chuyên Đề)</h3>
+                </div>
+                <button type="button" id="btn-close-handbook-modal" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+            </div>
+            <div class="px-6 pt-4 pb-2 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2 shrink-0" id="modal-handbook-tabs"></div>
+            <div id="modal-handbook-body" class="p-6 overflow-y-auto flex-1 bg-white space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Modal Đăng Nhập Quản Trị Thầy Mẫn (Bảo Mật Hash Tuyệt Đối - Không Lộ Mật Khẩu) -->
+    <div id="admin-auth-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-red-100 text-quochoc-800 flex items-center justify-center font-black text-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div>
+                        <h3 id="admin-modal-heading" class="text-lg font-extrabold text-slate-900">Khu Vực Quản Trị Giáo Viên</h3>
+                        <p id="admin-modal-sub" class="text-xs text-slate-500">Bảo mật hàm băm (hashSecret) — Riêng Thầy Mẫn</p>
+                    </div>
+                </div>
+                <button type="button" id="btn-close-admin-modal" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <form id="admin-auth-form" class="space-y-4">
+                <div id="admin-setup-notice" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    <strong>Thiết lập lần đầu:</strong> Hệ thống chưa có mật khẩu quản trị trên trình duyệt này. Vui lòng tạo mật khẩu quản trị riêng của Thầy (tối thiểu 6 ký tự). Mật khẩu được lưu bằng hàm băm an toàn và không hiển thị ở bất kỳ đâu.
+                </div>
+
+                <div>
+                    <label id="admin-pass-label" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Mật khẩu Quản trị viên</label>
+                    <input type="password" id="admin-pass-input" required minlength="6" autocomplete="current-password" placeholder="Nhập mật khẩu bảo mật..." class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 focus:border-quochoc-800 focus:bg-white rounded-xl font-mono text-sm font-bold focus:outline-none">
+                </div>
+
+                <div id="admin-confirm-wrap" class="hidden">
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Xác nhận lại Mật khẩu Quản trị</label>
+                    <input type="password" id="admin-pass-confirm" minlength="6" placeholder="Nhập lại mật khẩu..." class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 focus:border-quochoc-800 focus:bg-white rounded-xl font-mono text-sm font-bold focus:outline-none">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="btn-cancel-admin-modal" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
+                    <button type="submit" id="btn-submit-admin-modal" class="px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-quochoc-800 hover:bg-quochoc-700 shadow-lg shadow-quochoc-800/20">
+                        Xác Thực & Vào Quản Trị
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Chấm Điểm Tự Luận & Lời Phê (Admin) -->
+    <div id="grade-sub-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full my-6 shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-6 py-4 bg-quochoc-900 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Chấm Bài Tự Luận & Ghi Lời Phê</span>
+                    <h3 id="grade-sub-title" class="text-base sm:text-lg font-extrabold">Chi tiết bài nộp</h3>
+                </div>
+                <button type="button" id="btn-close-grade-modal" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+            </div>
+            <div id="grade-sub-body" class="p-6 overflow-y-auto space-y-4 flex-1 bg-slate-50"></div>
+            <div class="px-6 py-4 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                    <label class="text-xs font-extrabold text-slate-700">Điểm tổng:</label>
+                    <input type="number" id="grade-sub-score" step="0.25" min="0" max="20" class="w-20 px-3 py-1.5 border-2 border-red-200 rounded-xl font-mono font-black text-sm text-quochoc-800">
+                    <input type="text" id="grade-sub-feedback" placeholder="Lời phê của Thầy Võ Quang Mẫn..." class="flex-1 min-w-[200px] px-3.5 py-1.5 border border-slate-200 rounded-xl text-xs font-medium">
+                    <button type="button" id="btn-save-grade-sub" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Lưu Điểm</button>
+                </div>
+                <button type="button" id="btn-done-grade-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: CỔNG ĐĂNG NHẬP, ĐĂNG KÝ SĐT & KHÓA THIẾT BỊ DUY NHẤT          -->
+    <!-- ===================================================================== -->
+    <div id="view-auth" class="min-h-screen flex flex-col lg:flex-row bg-white">
+        <!-- Cột Trái: Bản Sắc Chuyên Toán Quốc Học Huế -->
+        <div class="lg:w-7/12 quochoc-hero-bg text-white p-8 sm:p-12 lg:p-14 flex flex-col justify-between relative overflow-hidden">
+            <svg class="absolute -right-12 -bottom-12 w-96 h-96 text-amber-400/15 pointer-events-none select-none" viewBox="0 0 220 220" fill="none" stroke="currentColor" stroke-width="1.2">
+                <circle cx="110" cy="110" r="92" />
+                <polygon points="110,18 30,156 190,156" />
+                <circle cx="110" cy="110" r="46" stroke-dasharray="4 4" />
+                <line x1="110" y1="18" x2="110" y2="156" />
+                <line x1="30" y1="156" x2="150" y2="87" />
+                <line x1="190" y1="156" x2="70" y2="87" />
+            </svg>
+
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-quochoc-700 to-quochoc-900 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-lg font-black text-xl">
+                        ∑
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Huế • Bồi Dưỡng Toán THCS</span>
+                            <span class="px-2 py-0.5 rounded-md bg-red-500/25 border border-red-400/30 text-[10px] font-bold text-red-200">Lớp 6–9</span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Lớp Chuyên Toán Thầy Võ Quang Mẫn</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative z-10 my-9 lg:my-0 space-y-6 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
+                    Chuyên Toán Quốc Học Huế & Đội Tuyển HSG Toán THCS TP Huế
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl lg:text-[40px] font-extrabold leading-[1.16] tracking-tight">
+                    Vững tư duy <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-300">Toán Chuyên</span> — Chinh phục cánh cửa <span class="text-red-300">Quốc Học Huế!</span>
+                </h2>
+
+                <blockquote class="border-l-4 border-amber-500 pl-4 py-2 bg-white/5 rounded-r-2xl pr-4">
+                    <p class="text-sm italic text-slate-200 leading-relaxed">
+                        “Học Toán chuyên là hành trình rèn sự sắc bén trong suy luận và chiều sâu trong từng phép biến đổi. Mỗi bài toán khó là một cơ hội để các em vượt qua giới hạn của chính mình.”
+                    </p>
+                    <footer class="text-xs font-bold text-amber-400 mt-1">— Thầy Võ Quang Mẫn | Luyện thi Chuyên Toán Quốc Học & HSG THCS Huế</footer>
+                </blockquote>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div class="bg-white/5 border border-white/15 p-3.5 rounded-2xl">
+                        <div class="text-xs font-extrabold text-amber-400">🔒 Khóa Thiết Bị Duy Nhất</div>
+                        <div class="text-xs text-slate-300 mt-1">1 SĐT = 1 Laptop HOẶC 1 Điện thoại (<span class="font-mono text-amber-200">DEV-XXXXXX</span>) kèm Bộ 4 Mã Zalo 2 chiều.</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/15 p-3.5 rounded-2xl">
+                        <div class="text-xs font-extrabold text-emerald-400">📘 3 Bộ Đề Huế & Cẩm Nang 5 Chuyên Đề</div>
+                        <div class="text-xs text-slate-300 mt-1">HSG 9 Huế 2025-2026 (SVG Câu 7), Chuyên Quốc Học Vòng 2 & Vào 10 Vòng 1.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative z-10 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-white/10">
+                <span>© 2026 Lớp Chuyên Toán Thầy Võ Quang Mẫn — Thành phố Huế</span>
+                <span class="font-mono text-amber-300/90 font-semibold">Máy hiện tại: <strong id="hero-device-badge">DEV-000000</strong></span>
+            </div>
+        </div>
+
+        <!-- Cột Phải: Đăng Nhập / Đăng Ký / Kích Hoạt 6 Số / Bảo Vệ Thiết Bị Thứ 2 -->
+        <div class="lg:w-5/12 flex items-center justify-center p-6 sm:p-10 bg-slate-50">
+            <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-7 sm:p-8">
+
+                <!-- Badge Thiết Bị Hiện Tại -->
+                <div class="mb-5 px-3.5 py-2.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span class="text-slate-300 font-semibold">Định danh máy:</span>
+                        <span id="auth-device-id" class="font-mono font-extrabold text-amber-300">DEV-XXXXXX</span>
+                    </div>
+                    <span id="auth-device-type" class="px-2 py-0.5 rounded-md bg-white/10 text-[11px] font-bold text-slate-200">Laptop / PC</span>
+                </div>
+
+                <!-- MÀN HÌNH 1: Xác Nhận Đăng Ký & Kích Hoạt 6 Chữ Số (Khóa Thiết Bị) -->
+                <div id="pending-zalo-card" class="hidden text-center space-y-4">
+                    <div class="w-14 h-14 rounded-3xl bg-red-100 text-quochoc-800 flex items-center justify-center mx-auto font-black text-2xl">
+                        ✓
+                    </div>
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold">Chờ Kích Hoạt & Khóa Thiết Bị</span>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-2">Đã Ghi Nhận Số Điện Thoại!</h3>
+                        <p id="pending-stu-summary" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+                    </div>
+
+                    <div class="bg-red-50/75 p-4 rounded-2xl border-2 border-red-200 text-center space-y-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-quochoc-800 block">Bước 1: Gửi Mã Đối Chiếu Zalo Cho Thầy Mẫn</span>
+                        <div id="pending-zalo-code" class="text-3xl font-mono font-black tracking-widest text-quochoc-900 bg-white py-2 px-4 rounded-xl border border-red-200 select-all">
+                            QH-0000
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-snug">
+                            Gửi SĐT và mã <strong id="pending-zalo-code-inline" class="font-mono text-quochoc-800">QH-0000</strong> qua Zalo để Thầy Mẫn cấp <strong>Mã Kích Hoạt 6 chữ số</strong>.
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="button" id="btn-copy-zalo-msg" class="py-2 px-3 rounded-xl bg-white hover:bg-red-100 border border-red-200 text-quochoc-800 text-xs font-extrabold transition">
+                                Sao chép tin nhắn
+                            </button>
+                            <a id="link-open-zalo" href="https://zalo.me" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition flex items-center justify-center">
+                                Mở Zalo Thầy Mẫn
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Bước 2: Nhập Mã Kích Hoạt 6 Chữ Số -->
+                    <div class="bg-emerald-50/85 p-4 rounded-2xl border-2 border-emerald-200 text-left space-y-2.5">
+                        <label class="block text-xs font-extrabold text-emerald-950">Bước 2: Nhập Mã Kích Hoạt 6 chữ số từ Thầy Mẫn</label>
+                        <p class="text-[11px] text-emerald-800">Khi kích hoạt thành công, SĐT sẽ được khóa chặt vào thiết bị <strong id="pending-lock-dev" class="font-mono">DEV-XXXXXX</strong>.</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="input-activate-6digit" maxlength="6" inputmode="numeric" placeholder="Nhập 6 chữ số..." class="flex-1 px-3 py-2.5 bg-white border-2 border-emerald-300 rounded-xl font-mono text-sm font-black tracking-widest text-center focus:outline-none">
+                            <button type="button" id="btn-activate-6digit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                                Kích Hoạt
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-back-to-login" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                        ← Quay lại Form Đăng nhập
+                    </button>
+                </div>
+
+                <!-- MÀN HÌNH 2: BẢO VỆ THIẾT BỊ THỨ 2 (YÊU CẦU MÃ CHUYỂN ĐỔI 6 CHỮ SỐ) -->
+                <div id="device-lock-card" class="hidden text-center space-y-4">
+                    <div class="w-14 h-14 rounded-3xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto font-black text-2xl">
+                        🔒
+                    </div>
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-xs font-extrabold">Bảo Vệ Khóa Thiết Bị Duy Nhất</span>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-2">Phát Hiện Thiết Bị Thứ 2!</h3>
+                        <p id="lock-stu-summary" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-left text-xs space-y-1.5">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Thiết bị đang khóa:</span>
+                            <strong id="lock-bound-info" class="font-mono text-quochoc-800">DEV-AAAAAA</strong>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Thiết bị hiện tại:</span>
+                            <strong id="lock-current-info" class="font-mono text-emerald-700">DEV-BBBBBB</strong>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/90 p-4 rounded-2xl border-2 border-amber-300 text-left space-y-2.5">
+                        <label class="block text-xs font-extrabold text-amber-950">Nhập Mã Chuyển Đổi Thiết Bị (6 chữ số)</label>
+                        <p class="text-[11px] text-amber-900 leading-snug">
+                            Mỗi SĐT chỉ dùng trên <strong>1 Laptop HOẶC 1 Điện thoại</strong>. Hãy nhắn Zalo cho Thầy Mẫn để nhận <strong>Mã Chuyển Đổi 6 chữ số</strong> (hoặc nhờ Thầy bấm <em>Mở khóa máy</em>).
+                        </p>
+                        <div class="flex gap-2">
+                            <input type="text" id="input-switch-device-code" maxlength="6" inputmode="numeric" placeholder="Mã 6 chữ số..." class="flex-1 px-3 py-2.5 bg-white border-2 border-amber-400 rounded-xl font-mono text-sm font-black tracking-widest text-center focus:outline-none">
+                            <button type="button" id="btn-confirm-switch-device" class="px-4 py-2.5 rounded-xl bg-quochoc-800 hover:bg-quochoc-700 text-white text-xs font-extrabold">
+                                Chuyển Máy
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-cancel-device-lock" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                        ← Quay lại Đăng nhập
+                    </button>
+                </div>
+
+                <!-- Wrapper 2 Tab: Đăng Nhập & Đăng Ký -->
+                <div id="auth-forms-container">
+                    <div class="flex p-1 bg-slate-100 rounded-2xl mb-6">
+                        <button type="button" id="tab-btn-login" class="flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-quochoc-800 shadow-xs transition">
+                            Đăng Nhập
+                        </button>
+                        <button type="button" id="tab-btn-register" class="flex-1 py-2.5 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition">
+                            Đăng Ký Học Viên
+                        </button>
+                    </div>
+
+                    <!-- Form Đăng Nhập -->
+                    <form id="form-login" class="space-y-4">
+                        <div>
+                            <h3 class="text-2xl font-extrabold text-slate-900">Chào mừng trở lại!</h3>
+                            <p class="text-xs text-slate-500 mt-1">Đăng nhập bằng Số điện thoại Zalo đã kích hoạt trên thiết bị này.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Số điện thoại Zalo (10 số)</label>
+                            <input type="tel" id="login-phone" required placeholder="VD: 0914123456" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-quochoc-800 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mật khẩu cá nhân</label>
+                            <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-quochoc-800 focus:bg-white">
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-4 bg-quochoc-800 hover:bg-quochoc-700 text-white font-bold rounded-xl shadow-lg shadow-quochoc-800/20 transition">
+                            Vào Phòng Luyện Thi →
+                        </button>
+                    </form>
+
+                    <!-- Form Đăng Ký Học Viên -->
+                    <form id="form-register" class="space-y-3.5 hidden">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Đăng Ký Học Viên Mới</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Tự đặt mật khẩu cá nhân & nhận Mã Đối Chiếu Zalo để Thầy Mẫn cấp Mã Kích Hoạt 6 số.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Họ và Tên học sinh <span class="text-rose-500">*</span></label>
+                            <input type="text" id="reg-name" required placeholder="VD: Nguyễn Hoàng Bảo" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-quochoc-800 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Số điện thoại Zalo (10 số) <span class="text-rose-500">*</span></label>
+                            <input type="tel" id="reg-phone" required placeholder="VD: 0914 258 369" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-quochoc-800 focus:bg-white">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Khối lớp THCS</label>
+                                <select id="reg-grade" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-quochoc-800">
+                                    <option value="Lớp 9" selected>Lớp 9</option>
+                                    <option value="Lớp 8">Lớp 8</option>
+                                    <option value="Lớp 7">Lớp 7</option>
+                                    <option value="Lớp 6">Lớp 6</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Mục tiêu luyện thi</label>
+                                <select id="reg-target" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-quochoc-800">
+                                    <option value="Chuyên Toán Quốc Học Huế Vòng 2" selected>Chuyên Quốc Học (Vòng 2)</option>
+                                    <option value="Toán Điều Kiện Vào 10 Huế (Vòng 1)">Toán Vòng 1 (Vào 10)</option>
+                                    <option value="HSG Toán 9 TP Huế">HSG Toán 9 TP Huế</option>
+                                    <option value="Nền tảng THCS">Nền tảng THCS</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu cá nhân <span class="text-rose-500">*</span></label>
+                            <input type="password" id="reg-pass" minlength="4" required placeholder="Tối thiểu 4 ký tự" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-quochoc-800 focus:bg-white">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 px-4 bg-quochoc-800 hover:bg-quochoc-700 text-white font-bold rounded-xl shadow-lg shadow-quochoc-800/20 transition">
+                            Đăng Ký & Nhận Mã Đối Chiếu Zalo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Khu Vực Truy Cập Demo Học Sinh & Cổng Bảo Mật Quản Trị Thầy Mẫn -->
+                <div class="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+                    <button type="button" id="btn-demo-student" class="w-full py-2.5 px-4 rounded-xl border-2 border-red-100 bg-red-50/70 hover:bg-red-100/80 text-quochoc-900 font-bold text-xs sm:text-sm flex items-center justify-between transition">
+                        <span>Trải nghiệm Học Sinh Lớp 9 (Ôn Quốc Học)</span>
+                        <span class="font-black">→</span>
+                    </button>
+
+                    <button type="button" id="btn-open-admin" class="w-full py-2.5 px-4 rounded-xl border-2 border-amber-200/80 bg-amber-50/80 hover:bg-amber-100/80 text-amber-950 font-bold text-xs sm:text-sm flex items-center justify-between transition">
+                        <span>Quản Trị Thầy Võ Quang Mẫn</span>
+                        <span class="text-xs font-extrabold text-amber-800">Bảo mật Hash</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: DASHBOARD & HỆ THỐNG QUẢN TRỊ LỚP CHUYÊN TOÁN THẦY MẪN        -->
+    <!-- ===================================================================== -->
+    <div id="view-app" class="hidden min-h-screen flex bg-slate-50">
+        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-navy-900 text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+            <div class="p-6 flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center gap-3 cursor-pointer" data-nav-target="overview">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-quochoc-700 to-quochoc-900 border border-amber-400/40 flex items-center justify-center text-amber-300 font-black text-lg">
+                        ∑
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block">Chuyên Quốc Học Huế</span>
+                        <h1 class="text-base font-extrabold text-white">Toán Thầy Mẫn</h1>
+                    </div>
+                </div>
+                <button type="button" id="btn-close-sidebar" class="lg:hidden text-slate-400 hover:text-white p-1 font-bold">✕</button>
+            </div>
+
+            <!-- Hồ Sơ Người Dùng -->
+            <div class="p-4 mx-4 mt-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2">
+                <div class="flex items-center gap-3">
+                    <div id="profile-avatar" class="w-11 h-11 rounded-xl bg-quochoc-800 border border-amber-400/30 flex items-center justify-center font-black text-base text-white shrink-0">
+                        MK
+                    </div>
+                    <div class="overflow-hidden">
+                        <h4 id="profile-name" class="text-sm font-bold text-white truncate">Nguyễn Minh Khôi</h4>
+                        <span id="profile-badge" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 mt-0.5 truncate max-w-full">
+                            Lớp 9 • Chuyên Quốc Học
+                        </span>
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-slate-700/70 flex items-center justify-between text-[10px] text-slate-300">
+                    <span>Thiết bị: <strong id="sidebar-device-id" class="font-mono text-amber-300">DEV-000000</strong></span>
+                    <span id="sidebar-device-type" class="text-emerald-400 font-bold">Laptop / PC</span>
+                </div>
+            </div>
+
+            <!-- Menu Điều Hướng -->
+            <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2">Học tập & Luyện đề</p>
+
+                <button type="button" data-nav="overview" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold bg-quochoc-800 text-white shadow-md">
+                    <span>Tổng Quan & Cẩm Nang</span>
+                </button>
+
+                <button type="button" data-nav="exams" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span>Kho Đề Thi Huế</span>
+                    <span id="badge-exam-total" class="text-xs bg-slate-800 text-amber-400 font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button type="button" data-nav="history" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span>Lịch Sử Luyện Đề</span>
+                </button>
+
+                <!-- 4 Tab Quản Trị Của Thầy Mẫn -->
+                <div id="admin-nav-group" class="hidden pt-4 mt-4 border-t border-slate-800 space-y-1.5">
+                    <p class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-amber-400 mb-2">Quản Trị Thầy Mẫn</p>
+
+                    <button type="button" data-nav="admin-students" class="nav-btn w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold text-amber-200 hover:bg-slate-800">
+                        <span>1. Học Viên, Thiết Bị & 4 Mã Zalo</span>
+                        <span id="badge-pending-count" class="text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full hidden">0</span>
+                    </button>
+
+                    <button type="button" data-nav="admin-studio" class="nav-btn w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold text-amber-200 hover:bg-slate-800">
+                        <span>2. Studio Soạn Đề & LaTeX</span>
+                    </button>
+
+                    <button type="button" data-nav="admin-scores" class="nav-btn w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold text-amber-200 hover:bg-slate-800">
+                        <span>3. Điểm Thi & Chấm Tự Luận</span>
+                        <span id="badge-sub-count" class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <button type="button" data-nav="admin-security" class="nav-btn w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold text-amber-200 hover:bg-slate-800">
+                        <span>4. Kho Đề & Bảo Mật Admin</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800">
+                <button type="button" id="btn-logout" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                    Đăng xuất tài khoản
+                </button>
+            </div>
+        </aside>
+
+        <!-- Vùng Nội Dung Chính -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button type="button" id="btn-open-sidebar" class="lg:hidden px-3 py-2 rounded-xl bg-slate-100 text-slate-800 font-extrabold text-sm">☰</button>
+                    <div>
+                        <h2 id="topbar-title" class="text-base sm:text-xl font-extrabold text-slate-900">Tổng Quan Lộ Trình Quốc Học Huế</h2>
+                        <p id="topbar-subtitle" class="text-xs text-slate-500 hidden sm:block">Bồi dưỡng Chuyên Toán Quốc Học Huế & HSG Toán THCS</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <button type="button" id="btn-switch-role" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-quochoc-800 text-xs font-extrabold transition relative">
+                        <span id="role-switch-text">Quyền Thầy Mẫn</span>
+                        <span id="topbar-pending-dot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-600 absolute -top-1 -right-1"></span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+
+                <!-- ========================================================= -->
+                <!-- TAB OVERVIEW: TỔNG QUAN, CẨM NANG 5 CHUYÊN ĐỀ & 3 ĐỀ HUẾ  -->
+                <!-- ========================================================= -->
+                <section id="sec-overview" class="space-y-8">
+                    <div class="rounded-3xl quochoc-banner text-white p-6 sm:p-8 shadow-xl">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                            <div class="space-y-3 max-w-2xl">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+                                        Mục tiêu: <span id="ov-target">Chuyên Toán Quốc Học Huế Vòng 2</span>
+                                    </span>
+                                    <span id="ov-grade" class="px-3 py-1 rounded-full bg-white/10 text-amber-100 text-xs font-bold">Lớp 9</span>
+                                </div>
+                                <h3 class="text-2xl sm:text-3xl font-extrabold">
+                                    Chào <span id="ov-name" class="text-amber-300">Nguyễn Minh Khôi</span>, sẵn sàng luyện đề Chuyên Toán Huế!
+                                </h3>
+                                <p class="text-red-100 text-sm leading-relaxed">
+                                    Trọn bộ 3 đề thi chuẩn Huế: <strong>HSG 9 Thừa Thiên Huế 2025-2026</strong> (kèm hình vẽ SVG Câu 7 từ mã <code>tkz-euclide</code>), <strong>Chuyên Toán Quốc Học Huế - Vòng 2</strong> và <strong>Toán Điều Kiện Vào 10 TP Huế - Vòng 1</strong>.
+                                </p>
+                                <div class="pt-1 flex flex-wrap gap-3">
+                                    <button type="button" id="btn-ov-goto-exams" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-lg transition">
+                                        Vào Kho Đề Thi Ngay →
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-navy-950/75 border border-amber-400/30 rounded-2xl p-5 shrink-0 text-center min-w-[240px]">
+                                <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 mb-3">Thống kê lớp học</p>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-white/10 rounded-xl p-3">
+                                        <div id="ov-stat-exams" class="text-2xl font-black text-white">3</div>
+                                        <div class="text-[11px] text-amber-200 font-bold">Đề thi mở</div>
+                                    </div>
+                                    <div class="bg-white/10 rounded-xl p-3">
+                                        <div id="ov-stat-mydone" class="text-2xl font-black text-emerald-400">0</div>
+                                        <div class="text-[11px] text-amber-200 font-bold">Đề đã làm</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BẢNG TRA CỨU NHANH: CẨM NANG CÔNG THỨC TOÁN CHUYÊN 5 CHUYÊN ĐỀ -->
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+                        <div class="p-5 sm:p-6 bg-gradient-to-r from-red-50 via-amber-50/50 to-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-quochoc-800">Bảng Tra Cứu Nhanh</span>
+                                <h3 class="text-lg font-extrabold text-slate-900">Cẩm Nang Công Thức Toán Chuyên THCS (5 Chuyên Đề)</h3>
+                            </div>
+                            <div id="ov-handbook-tabs" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div id="ov-handbook-body" class="p-5 sm:p-6"></div>
+                    </div>
+
+                    <!-- TRỌN BỘ 3 ĐỀ THI CHUẨN HUẾ -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Trọn Bộ Đề Thi Chuẩn Huế Tuyển Chọn</h3>
+                                <p class="text-xs text-slate-500">HSG 9 Thừa Thiên Huế 2025-2026, Chuyên Toán Quốc Học Vòng 2 & Toán Điều Kiện Vào 10 Vòng 1</p>
+                            </div>
+                            <button type="button" id="btn-ov-see-all" class="text-xs sm:text-sm font-extrabold text-quochoc-800 hover:underline">
+                                Xem tất cả đề →
+                            </button>
+                        </div>
+                        <div id="overview-exams-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB EXAMS: KHO ĐỀ THI CHUYÊN QUỐC HỌC HUẾ & HSG THCS      -->
+                <!-- ========================================================= -->
+                <section id="sec-exams" class="hidden space-y-6">
+                    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900">Ngân Hàng Đề Thi Chuyên Quốc Học Huế & HSG THCS</h3>
+                                <p class="text-xs text-slate-500">Lọc nhanh theo Khối lớp (6–9) và Kỳ thi mục tiêu tại Huế</p>
+                            </div>
+                            <button type="button" id="btn-reset-filters" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-quochoc-800 text-xs font-bold">
+                                Đặt lại bộ lọc
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <select id="filter-grade" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                                <option value="ALL">Tất cả khối lớp (Lớp 6–9)</option>
+                                <option value="Lớp 9">Lớp 9 (Ôn Quốc Học & HSG)</option>
+                                <option value="Lớp 8">Lớp 8</option>
+                                <option value="Lớp 7">Lớp 7</option>
+                                <option value="Lớp 6">Lớp 6</option>
+                            </select>
+
+                            <select id="filter-system" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                                <option value="ALL">Tất cả hệ / kỳ thi</option>
+                                <option value="HSG Toán 9 TP Huế">HSG Toán 9 TP Huế</option>
+                                <option value="Chuyên Toán Quốc Học Huế Vòng 2">Chuyên Toán Quốc Học Huế (Vòng 2)</option>
+                                <option value="Toán Điều Kiện Vào 10 Huế (Vòng 1)">Toán Điều Kiện Vào 10 Huế (Vòng 1)</option>
+                                <option value="Nền tảng THCS">Nền tảng THCS</option>
+                            </select>
+
+                            <input type="text" id="filter-keyword" placeholder="Tìm theo tên đề thi, năm học..." class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+                        </div>
+                    </div>
+
+                    <div id="all-exams-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB HISTORY: LỊCH SỬ LÀM BÀI                              -->
+                <!-- ========================================================= -->
+                <section id="sec-history" class="hidden space-y-6">
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="p-6 border-b border-slate-100">
+                            <h3 class="text-lg font-extrabold text-slate-900">Lịch Sử Luyện Đề Cá Nhân</h3>
+                            <p class="text-xs text-slate-500">Xem lại bài nộp, lời phê của Thầy Mẫn, đáp án KaTeX và hình vẽ SVG</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] font-extrabold uppercase border-b border-slate-200">
+                                        <th class="py-4 px-6">Đề Thi</th>
+                                        <th class="py-4 px-6">Khối / Hệ</th>
+                                        <th class="py-4 px-6">Thời Gian</th>
+                                        <th class="py-4 px-6 text-center">Điểm Số</th>
+                                        <th class="py-4 px-6 text-right">Xem Lại</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- ADMIN TAB 1: DUYỆT HỌC VIÊN, KHÓA THIẾT BỊ & 4 MÃ ZALO    -->
+                <!-- ========================================================= -->
+                <section id="sec-admin-students" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Khung 1: Tra Cứu Bộ 4 Mã Zalo 2 Chiều (computePhoneCodes) -->
+                        <div class="lg:col-span-7 bg-gradient-to-br from-red-50 to-amber-50/70 p-5 rounded-3xl border-2 border-red-200 space-y-3">
+                            <h4 class="text-sm font-extrabold text-quochoc-900">1. Tra Cứu Bộ 4 Mã Zalo 2 Chiều (computePhoneCodes)</h4>
+                            <p class="text-xs text-slate-600">Nhập SĐT học sinh nhắn qua Zalo để xem ngay <strong>Mã Đối Chiếu (QH-XXXX)</strong>, <strong>Mã Kích Hoạt 6 số</strong>, <strong>Mã Chuyển Đổi Thiết Bị 6 số</strong> và <strong>Mã Khôi Phục Mật Khẩu 6 số</strong>:</p>
+                            <div class="flex gap-2">
+                                <input type="tel" id="admin-lookup-phone" placeholder="Nhập SĐT Zalo (VD: 0914123456)" class="flex-1 px-3.5 py-2.5 bg-white border border-red-200 rounded-xl font-mono text-xs sm:text-sm font-bold focus:outline-none">
+                                <button type="button" id="btn-lookup-zalo" class="px-4 py-2.5 rounded-xl bg-quochoc-800 hover:bg-quochoc-700 text-white text-xs font-extrabold">Tính 4 Mã</button>
+                            </div>
+                            <div id="admin-lookup-result" class="text-xs text-slate-600 bg-white/95 rounded-2xl p-3.5 border border-red-100">
+                                Nhập số điện thoại 10 số để sinh Bộ 4 Mã Zalo 2 chiều và đối chiếu với hồ sơ học viên.
+                            </div>
+                        </div>
+
+                        <!-- Khung 2: Thêm & Duyệt Nhanh SĐT từ tin nhắn Zalo -->
+                        <div class="lg:col-span-5 bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+                            <h4 class="text-sm font-extrabold text-slate-900">2. Thêm & Duyệt Nhanh SĐT Mới</h4>
+                            <p class="text-xs text-slate-500">Tạo nhanh tài khoản đã duyệt (Mật khẩu mặc định: <code class="font-mono font-bold">123456</code>). SĐT sẽ tự khóa vào thiết bị đầu tiên học sinh đăng nhập:</p>
+                            <div class="space-y-2">
+                                <input type="text" id="quick-stu-name" placeholder="Họ tên học sinh..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="tel" id="quick-stu-phone" placeholder="SĐT Zalo (0914...)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold">
+                                    <select id="quick-stu-grade" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                                        <option value="Lớp 9">Lớp 9 (Quốc Học)</option>
+                                        <option value="Lớp 8">Lớp 8</option>
+                                        <option value="Lớp 7">Lớp 7</option>
+                                        <option value="Lớp 6">Lớp 6</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-quick-approve-stu" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                                + Tạo & Duyệt Học Viên Ngay
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cấu hình SĐT Zalo Thầy Mẫn -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-extrabold text-slate-700">Số Zalo nhận tin của Thầy Mẫn:</span>
+                            <input type="tel" id="admin-teacher-zalo-phone" placeholder="VD: 0914123456" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold">
+                            <button type="button" id="btn-save-teacher-zalo" class="px-3.5 py-1.5 rounded-xl bg-quochoc-800 text-white text-xs font-extrabold">Lưu SĐT Zalo</button>
+                        </div>
+                        <div class="flex gap-2 text-xs font-extrabold">
+                            <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">Chờ duyệt: <strong id="count-stu-pending">0</strong></span>
+                            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">Đã duyệt: <strong id="count-stu-approved">0</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Bảng Danh Sách Học Viên & Quản Lý Khóa Thiết Bị -->
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="text-base font-extrabold text-slate-900">Danh Sách Học Viên, Thiết Bị Khóa & Bộ 4 Mã Zalo</h3>
+                            <div class="flex gap-2">
+                                <button type="button" data-st-filter="ALL" class="st-filter px-3 py-1.5 rounded-xl text-xs font-extrabold bg-quochoc-800 text-white">Tất cả</button>
+                                <button type="button" data-st-filter="pending" class="st-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Chờ duyệt</button>
+                                <button type="button" data-st-filter="approved" class="st-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Đã duyệt</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] font-extrabold uppercase border-b border-slate-200">
+                                        <th class="py-3.5 px-5">Học Viên</th>
+                                        <th class="py-3.5 px-5">SĐT & Mã Zalo (QH / Kích Hoạt / Đổi Máy)</th>
+                                        <th class="py-3.5 px-5">Thiết Bị Đang Khóa</th>
+                                        <th class="py-3.5 px-5 text-center">Trạng Thái</th>
+                                        <th class="py-3.5 px-5 text-right">Thao Tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-students-table" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- ADMIN TAB 2: STUDIO SOẠN ĐỀ & NHẬP ĐỀ LATEX               -->
+                <!-- ========================================================= -->
+                <section id="sec-admin-studio" class="hidden space-y-6">
+                    <div class="bg-gradient-to-br from-red-50 via-amber-50/60 to-slate-50 p-6 rounded-3xl border-2 border-red-200 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-extrabold text-quochoc-900">Nhập Nguyên Đề Từ Mã Nguồn LaTeX (ex_test / VNMT / tkz-euclide)</h3>
+                                <p class="text-xs text-slate-600 mt-0.5">Tự động bóc tách <code>\begin{ex}</code>, <code>\loigiai{...}</code> và biên dịch hình học <code>tkz-euclide</code> sang SVG sắc nét.</p>
+                            </div>
+                            <button type="button" id="btn-load-sample-latex" class="px-4 py-2 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-amber-900 font-extrabold text-xs shadow-xs">
+                                Nạp mẫu Câu 7 Hình học (tkz-euclide)
+                            </button>
+                        </div>
+
+                        <textarea id="latex-raw-textarea" rows="7" placeholder="Dán mã nguồn LaTeX của đề thi vào đây..." class="w-full p-4 bg-white border border-red-200 rounded-2xl font-mono text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-quochoc-800"></textarea>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span id="latex-parse-msg" class="text-xs font-extrabold text-quochoc-800"></span>
+                            <button type="button" id="btn-parse-latex" class="px-5 py-2.5 rounded-xl bg-quochoc-800 hover:bg-quochoc-700 text-white font-extrabold text-xs shadow-md">
+                                Phân Tích & Bóc Tách Tự Động
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="studio-publish-form" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
+                        <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Thông Tin Đề Thi & Xem Trước</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Tiêu đề đề thi *</label>
+                                <input type="text" id="st-exam-title" required placeholder="VD: Đề thi HSG 9, tỉnh Thừa Thiên Huế, năm 2025-2026" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Giáo viên ra đề</label>
+                                <input type="text" id="st-exam-author" value="Thầy Võ Quang Mẫn" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Khối lớp</label>
+                                <select id="st-exam-grade" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                                    <option value="Lớp 9">Lớp 9</option>
+                                    <option value="Lớp 8">Lớp 8</option>
+                                    <option value="Lớp 7">Lớp 7</option>
+                                    <option value="Lớp 6">Lớp 6</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Hệ / Kỳ thi</label>
+                                <select id="st-exam-system" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                                    <option value="HSG Toán 9 TP Huế">HSG Toán 9 TP Huế</option>
+                                    <option value="Chuyên Toán Quốc Học Huế Vòng 2">Chuyên Toán Quốc Học Huế (Vòng 2)</option>
+                                    <option value="Toán Điều Kiện Vào 10 Huế (Vòng 1)">Toán Điều Kiện Vào 10 Huế (Vòng 1)</option>
+                                    <option value="Nền tảng THCS">Nền tảng THCS</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Năm học</label>
+                                <input type="text" id="st-exam-year" value="2025-2026" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Thời gian làm bài (phút)</label>
+                                <input type="number" id="st-exam-duration" value="150" min="15" max="180" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                            </div>
+                            <div class="flex items-end">
+                                <label class="flex items-center gap-2 cursor-pointer bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 w-full">
+                                    <input type="checkbox" id="st-exam-pinned" checked class="w-4 h-4 accent-quochoc-800">
+                                    <span class="text-xs font-bold text-quochoc-800">Ghim đề nổi bật</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <span class="text-xs font-extrabold text-slate-700">Danh sách câu hỏi:</span>
+                            <div class="flex gap-2">
+                                <button type="button" id="btn-add-q-mcq" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 text-xs font-bold">+ Trắc nghiệm</button>
+                                <button type="button" id="btn-add-q-short" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold">+ Điền đáp số</button>
+                                <button type="button" id="btn-add-q-essay" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold">+ Tự luận</button>
+                            </div>
+                        </div>
+
+                        <div id="studio-questions-container" class="space-y-4"></div>
+
+                        <div class="flex justify-end pt-4 border-t border-slate-100">
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-quochoc-800 hover:bg-quochoc-700 text-white font-extrabold text-sm shadow-lg shadow-quochoc-800/20">
+                                Xuất Bản Đề Thi Lên Kho Đề
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- ADMIN TAB 3: ĐIỂM THI & CHẤM TỰ LUẬN                      -->
+                <!-- ========================================================= -->
+                <section id="sec-admin-scores" class="hidden space-y-6">
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Bảng Điểm Tập Trung & Chấm Bài Tự Luận</h3>
+                            <p class="text-xs text-slate-500">Xem bài làm, nhập điểm tổng, ghi lời phê & xuất báo cáo CSV</p>
+                        </div>
+                        <button type="button" id="btn-export-csv" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm">
+                            Xuất Báo Cáo CSV (Excel)
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] font-extrabold uppercase border-b border-slate-200">
+                                        <th class="py-4 px-6">Học Sinh</th>
+                                        <th class="py-4 px-6">Đề Thi Đã Nộp</th>
+                                        <th class="py-4 px-6">Thời Gian</th>
+                                        <th class="py-4 px-6 text-center">Điểm Số</th>
+                                        <th class="py-4 px-6 text-right">Chấm Bài</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-scores-table" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- ADMIN TAB 4: KHO ĐỀ, ĐỔI MẬT KHẨU QUẢN TRỊ & SAO LƯU      -->
+                <!-- ========================================================= -->
+                <section id="sec-admin-security" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <!-- Đổi Mật Khẩu Quản Trị Viên (hashSecret) -->
+                        <div class="bg-amber-50/75 p-5 rounded-3xl border border-amber-200 space-y-3">
+                            <h4 class="text-sm font-extrabold text-amber-950">Đổi Mật Khẩu Quản Trị (Bảo Mật hashSecret)</h4>
+                            <p class="text-xs text-amber-800">Mật khẩu quản trị tuyệt đối không lưu dạng văn bản thuần và không hiển thị trên giao diện.</p>
+                            <div class="space-y-2">
+                                <input type="password" id="input-old-admin-pass" placeholder="Mật khẩu quản trị hiện tại..." class="w-full px-3.5 py-2 bg-white border border-amber-300 rounded-xl font-mono text-xs font-bold">
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="password" id="input-new-admin-pass" minlength="6" placeholder="Mật khẩu mới (≥ 6 ký tự)..." class="flex-1 px-3.5 py-2 bg-white border border-amber-300 rounded-xl font-mono text-xs font-bold">
+                                    <button type="button" id="btn-update-admin-pass" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">Đổi Mật Khẩu</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sao Lưu & Phục Hồi Dữ Liệu -->
+                        <div class="bg-white p-5 rounded-3xl border border-slate-200 space-y-3">
+                            <h4 class="text-sm font-extrabold text-slate-900">Sao Lưu & Phục Hồi Toàn Bộ Dữ Liệu (.JSON)</h4>
+                            <p class="text-xs text-slate-500">Tải bản sao lưu toàn bộ ngân hàng đề thi, danh sách học viên, khóa thiết bị và bảng điểm về máy tính.</p>
+                            <div class="flex flex-wrap gap-2.5 pt-2">
+                                <button type="button" id="btn-export-json" class="px-4 py-2.5 rounded-xl bg-quochoc-800 hover:bg-quochoc-700 text-white text-xs font-extrabold">Xuất Sao Lưu (.JSON)</button>
+                                <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">
+                                    Phục Hồi Từ (.JSON)
+                                    <input type="file" id="input-import-json" accept=".json" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="p-5 border-b border-slate-100">
+                            <h3 class="text-base font-extrabold text-slate-900">Quản Lý Danh Sách Đề Thi Hiện Có</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] font-extrabold uppercase border-b border-slate-200">
+                                        <th class="py-4 px-6">Tên Đề Thi</th>
+                                        <th class="py-4 px-6">Khối / Hệ / Năm Học</th>
+                                        <th class="py-4 px-6 text-center">Số Câu</th>
+                                        <th class="py-4 px-6 text-right">Thao Tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-exams-manage-table" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: PHÒNG THI TRỰC TUYẾN, CẨM NANG CÔNG THỨC & HÌNH VẼ SVG        -->
+    <!-- ===================================================================== -->
+    <div id="view-exam-room" class="hidden min-h-screen bg-slate-100 flex flex-col">
+        <header class="bg-navy-900 text-white px-4 sm:px-8 py-3 sticky top-0 z-30 shadow-lg flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" id="btn-exit-exam" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold shrink-0">← Thoát</button>
+                <div class="min-w-0">
+                    <span id="room-exam-system" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-quochoc-800 text-amber-300">Chuyên Quốc Học Huế</span>
+                    <h2 id="room-exam-title" class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5">Đề thi</h2>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5 ml-auto flex-wrap">
+                <button type="button" id="btn-open-handbook-room" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-extrabold">📘 Cẩm nang 5 chuyên đề</button>
+                <button type="button" id="btn-toggle-scratchpad" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold">Giấy nháp</button>
+                <button type="button" id="btn-toggle-focus" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-bold">Tập trung</button>
+                <div class="bg-slate-950 border border-slate-700 px-3.5 py-2 rounded-xl font-mono text-base font-black text-amber-400">
+                    <span id="room-timer">150:00</span>
+                </div>
+                <button type="button" id="btn-submit-exam" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-lg">
+                    Nộp Bài
+                </button>
+            </div>
+        </header>
+
+        <!-- Giấy Nháp Nhanh -->
+        <div id="room-scratchpad" class="hidden fixed bottom-5 right-5 z-40 w-80 sm:w-96 bg-amber-50 border-2 border-amber-300 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-amber-500 text-white px-4 py-2 flex items-center justify-between text-xs font-extrabold">
+                <span>Giấy Nháp Nhanh</span>
+                <button type="button" id="btn-close-scratchpad" class="font-bold">✕</button>
+            </div>
+            <textarea id="scratchpad-area" rows="7" placeholder="Ghi nhanh biến đổi đại số, đồng dư thức..." class="w-full p-3.5 bg-amber-50 text-slate-800 font-mono text-xs focus:outline-none"></textarea>
+        </div>
+
+        <!-- Banner Kết Quả Sau Khi Nộp Bài -->
+        <div id="room-result-banner" class="hidden bg-white border-b border-slate-200 px-4 sm:px-8 py-6">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5">
+                <div class="flex items-center gap-4">
+                    <div class="w-20 h-20 rounded-3xl bg-quochoc-900 text-white flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[10px] font-bold uppercase text-amber-300">Điểm Số</span>
+                        <span id="room-result-score" class="text-2xl font-black">0.00</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Đã nộp bài & mở khóa lời giải chi tiết!</h3>
+                        <p id="room-result-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+                        <p id="room-result-feedback" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 mt-2"></p>
+                    </div>
+                </div>
+                <button type="button" id="btn-back-exams-after-sub" class="px-5 py-2.5 rounded-xl bg-quochoc-800 text-white font-bold text-xs sm:text-sm">
+                    Về Kho Đề Thi
+                </button>
+            </div>
+        </div>
+
+        <!-- Nội Dung Câu Hỏi & Phiếu Trả Lời -->
+        <div class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div id="exam-main-col" class="lg:col-span-8 space-y-6"></div>
+
+            <aside id="exam-aside" class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 sticky top-20 shadow-xs space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <h3 class="font-extrabold text-slate-900 text-sm">Phiếu Trả Lời</h3>
+                    <span id="room-answered-stat" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-red-50 text-quochoc-800">0/0 câu</span>
+                </div>
+                <div id="room-answer-grid" class="grid grid-cols-5 gap-2.5"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT CORE ENGINE (DEV-XXXXXX, 4 MÃ ZALO, HASHSECRET, 3 ĐỀ HUẾ)  -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // -----------------------------------------------------------------
+            // 1. BẢO MẬT HÀM BĂM TUYỆT ĐỐI (hashSecret) & ĐỊNH DANH THIẾT BỊ (DEV-XXXXXX)
+            // -----------------------------------------------------------------
+            function hashSecret(str) {
+                const salted = 'VQM_QUOCHOC_HUE_2026::' + String(str || '');
+                let h1 = 0xdeadbeef ^ salted.length;
+                let h2 = 0x41c6ce57 ^ salted.length;
+                for (let i = 0; i < salted.length; i++) {
+                    const ch = salted.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ ch, 2654435761);
+                    h2 = Math.imul(h2 ^ ch, 1597334677);
+                }
+                h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+                h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+                const p1 = (h1 >>> 0).toString(16).padStart(8, '0');
+                const p2 = (h2 >>> 0).toString(16).padStart(8, '0');
+                const p3 = ((h1 ^ h2) >>> 0).toString(16).padStart(8, '0');
+                return 'HS256$' + p1 + p2 + p3;
+            }
+
+            function normalizePhone(raw) {
+                return String(raw || '').replace(/\D/g, '').slice(0, 11);
+            }
+
+            // BỘ 4 MÃ ZALO 2 CHIỀU (computePhoneCodes)
+            function computePhoneCodes(rawPhone) {
+                const phone = normalizePhone(rawPhone);
+                if (!phone || phone.length < 9) {
+                    return {
+                        phone,
+                        zaloVerify: 'QH-0000',
+                        activateCode: '000000',
+                        switchDeviceCode: '000000',
+                        resetPassCode: '000000'
+                    };
+                }
+                const numFromTag = (tag, digits) => {
+                    const h = hashSecret(tag + ':' + phone);
+                    let acc = 0;
+                    for (let i = 6; i < h.length; i++) {
+                        acc = (acc * 31 + h.charCodeAt(i)) % 1000000007;
+                    }
+                    const mod = Math.pow(10, digits);
+                    return String(acc % mod).padStart(digits, '0');
+                };
+                return {
+                    phone,
+                    zaloVerify: 'QH-' + numFromTag('VERIFY_ZALO', 4),
+                    activateCode: numFromTag('ACTIVATE_6D', 6),
+                    switchDeviceCode: numFromTag('SWITCH_DEV_6D', 6),
+                    resetPassCode: numFromTag('RESET_PASS_6D', 6)
+                };
+            }
+
+            // ĐỊNH DANH THIẾT BỊ DUY NHẤT (DEV-XXXXXX) & LOẠI THIẾT BỊ
+            function detectDeviceType() {
+                const ua = navigator.userAgent || '';
+                const isMobileOrTablet = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || (window.innerWidth <= 820 && 'ontouchstart' in window);
+                return isMobileOrTablet ? 'Điện thoại / Tablet' : 'Laptop / PC';
+            }
+
+            function getOrCreateDeviceInfo() {
+                const KEY = 'vqm_device_identity_v5';
+                let dev = null;
+                try {
+                    dev = JSON.parse(localStorage.getItem(KEY));
+                } catch (e) { dev = null; }
+                if (!dev || !dev.id || !/^DEV-[A-Z0-9]{6}$/.test(dev.id)) {
+                    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                    let suffix = '';
+                    for (let i = 0; i < 6; i++) {
+                        suffix += chars[Math.floor(Math.random() * chars.length)];
+                    }
+                    dev = {
+                        id: 'DEV-' + suffix,
+                        type: detectDeviceType(),
+                        createdAt: new Date().toISOString()
+                    };
+                    localStorage.setItem(KEY, JSON.stringify(dev));
+                } else {
+                    dev.type = detectDeviceType();
+                }
+                return dev;
+            }
+
+            const CURRENT_DEVICE = getOrCreateDeviceInfo();
+
+            // -----------------------------------------------------------------
+            // 2. BỘ BIÊN DỊCH HÌNH HỌC TKZ-EUCLIDE SANG SVG CHUẨN XÁC
+            // -----------------------------------------------------------------
+            function compileTkzEuclideToSVG(tikzCode) {
+                try {
+                    const pts = {};
+                    const circles = [];
+                    const polygons = [];
+                    const segments = [];
+                    const rightAngles = [];
+                    const labels = [];
+
+                    const getP = (name) => pts[String(name || '').trim()] || null;
+                    let m;
+
+                    // 1. \tkzDefPoint(x,y){A}
+                    const reDefPt = /\\tkzDefPoint\s*\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*\{([^}]+)\}/g;
+                    while ((m = reDefPt.exec(tikzCode)) !== null) {
+                        pts[m[3].trim()] = { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+                    }
+
+                    // 2. \tkzDefMidPoint(A,B) \tkzGetPoint{M}
+                    const reMidPt = /\\tkzDefMidPoint\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\\tkzGetPoint\s*\{([^}]+)\}/g;
+                    while ((m = reMidPt.exec(tikzCode)) !== null) {
+                        const A = getP(m[1]), B = getP(m[2]);
+                        if (A && B) pts[m[3].trim()] = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+                    }
+
+                    // 3. \tkzDefPointBy[projection=onto B--M](A) \tkzGetPoint{D}
+                    const reProj = /\\tkzDefPointBy\s*\[\s*projection\s*=\s*onto\s+([^-]+)--([^\]]+)\]\s*\(\s*([^)]+)\s*\)\s*\\tkzGetPoint\s*\{([^}]+)\}/g;
+                    while ((m = reProj.exec(tikzCode)) !== null) {
+                        const B = getP(m[1]), M = getP(m[2]), A = getP(m[3]);
+                        if (B && M && A) {
+                            const dx = M.x - B.x, dy = M.y - B.y;
+                            const len2 = dx * dx + dy * dy;
+                            if (len2 > 1e-9) {
+                                const t = ((A.x - B.x) * dx + (A.y - B.y) * dy) / len2;
+                                pts[m[4].trim()] = { x: B.x + t * dx, y: B.y + t * dy };
+                            }
+                        }
+                    }
+
+                    // 4. \tkzDefCircle[circum](A,D,C) \tkzGetPoint{O}
+                    const reCircum = /\\tkzDefCircle\s*\[\s*circum\s*\]\s*\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\\tkzGetPoint\s*\{([^}]+)\}/g;
+                    while ((m = reCircum.exec(tikzCode)) !== null) {
+                        const A = getP(m[1]), B = getP(m[2]), C = getP(m[3]);
+                        if (A && B && C) {
+                            const D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+                            if (Math.abs(D) > 1e-9) {
+                                const a2 = A.x * A.x + A.y * A.y;
+                                const b2 = B.x * B.x + B.y * B.y;
+                                const c2 = C.x * C.x + C.y * C.y;
+                                pts[m[4].trim()] = {
+                                    x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / D,
+                                    y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / D
+                                };
+                            }
+                        }
+                    }
+
+                    // 5. \tkzInterLL(A,B)(C,D) \tkzGetPoint{E}
+                    const reInterLL = /\\tkzInterLL\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\\tkzGetPoint\s*\{([^}]+)\}/g;
+                    while ((m = reInterLL.exec(tikzCode)) !== null) {
+                        const A = getP(m[1]), B = getP(m[2]), C = getP(m[3]), D = getP(m[4]);
+                        if (A && B && C && D) {
+                            const denom = (A.x - B.x) * (C.y - D.y) - (A.y - B.y) * (C.x - D.x);
+                            if (Math.abs(denom) > 1e-9) {
+                                const x = ((A.x * B.y - A.y * B.x) * (C.x - D.x) - (A.x - B.x) * (C.x * D.y - C.y * D.x)) / denom;
+                                const y = ((A.x * B.y - A.y * B.x) * (C.y - D.y) - (A.y - B.y) * (C.x * D.y - C.y * D.x)) / denom;
+                                pts[m[5].trim()] = { x, y };
+                            }
+                        }
+                    }
+
+                    // 6. \tkzInterLC(B,C)(O,A) \tkzGetPoints{P1}{P2}
+                    const reInterLC = /\\tkzInterLC\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\\tkzGetPoints\s*\{([^}]+)\}\s*\{([^}]+)\}/g;
+                    while ((m = reInterLC.exec(tikzCode)) !== null) {
+                        const P1 = getP(m[1]), P2 = getP(m[2]), O = getP(m[3]), Rpt = getP(m[4]);
+                        if (P1 && P2 && O && Rpt) {
+                            const r = Math.hypot(Rpt.x - O.x, Rpt.y - O.y);
+                            const dx = P2.x - P1.x, dy = P2.y - P1.y;
+                            const fx = P1.x - O.x, fy = P1.y - O.y;
+                            const a = dx * dx + dy * dy;
+                            const b = 2 * (fx * dx + fy * dy);
+                            const c = fx * fx + fy * fy - r * r;
+                            const disc = b * b - 4 * a * c;
+                            if (disc >= 0 && a > 1e-9) {
+                                const sq = Math.sqrt(disc);
+                                const t1 = (-b - sq) / (2 * a);
+                                const t2 = (-b + sq) / (2 * a);
+                                pts[m[5].trim()] = { x: P1.x + t1 * dx, y: P1.y + t1 * dy };
+                                pts[m[6].trim()] = { x: P1.x + t2 * dx, y: P1.y + t2 * dy };
+                            }
+                        }
+                    }
+
+                    // Draw commands
+                    const reCircle = /\\tkzDrawCircle(?:\[[^\]]*\])?\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)/g;
+                    while ((m = reCircle.exec(tikzCode)) !== null) {
+                        const O = getP(m[1]), A = getP(m[2]);
+                        if (O && A) circles.push({ O, r: Math.hypot(A.x - O.x, A.y - O.y) });
+                    }
+
+                    const rePoly = /\\tkzDrawPolygon(?:\[[^\]]*\])?\s*\(([^)]+)\)/g;
+                    while ((m = rePoly.exec(tikzCode)) !== null) {
+                        const list = m[1].split(',').map(s => getP(s)).filter(Boolean);
+                        if (list.length >= 3) polygons.push(list);
+                    }
+
+                    const reSeg = /\\tkzDrawSegments(?:\[([^\]]*)\])?\s*\(([^)]+)\)/g;
+                    while ((m = reSeg.exec(tikzCode)) !== null) {
+                        const opt = m[1] || '';
+                        const dashed = /dashed/.test(opt);
+                        const color = /red/.test(opt) ? '#b91c1c' : (/blue/.test(opt) ? '#1d4ed8' : '#0f172a');
+                        const pairs = m[2].split(',');
+                        pairs.forEach(pair => {
+                            const parts = pair.trim().split(/\s+/);
+                            if (parts.length === 2) {
+                                const p1 = getP(parts[0]), p2 = getP(parts[1]);
+                                if (p1 && p2) segments.push({ p1, p2, dashed, color });
+                            }
+                        });
+                    }
+
+                    const reRA = /\\tkzMarkRightAngle(?:\[[^\]]*\])?\s*\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)/g;
+                    while ((m = reRA.exec(tikzCode)) !== null) {
+                        const A = getP(m[1]), B = getP(m[2]), C = getP(m[3]);
+                        if (A && B && C) rightAngles.push({ A, B, C });
+                    }
+
+                    const reLbl = /\\tkzLabelPoints(?:\[([^\]]*)\])?\s*\(([^)]+)\)/g;
+                    while ((m = reLbl.exec(tikzCode)) !== null) {
+                        const pos = m[1] || 'above';
+                        m[2].split(',').forEach(nm => {
+                            const name = nm.trim();
+                            if (pts[name]) labels.push({ name, p: pts[name], pos });
+                        });
+                    }
+
+                    const allX = [], allY = [];
+                    Object.values(pts).forEach(p => { allX.push(p.x); allY.push(p.y); });
+                    circles.forEach(c => {
+                        allX.push(c.O.x - c.r, c.O.x + c.r);
+                        allY.push(c.O.y - c.r, c.O.y + c.r);
+                    });
+                    if (!allX.length) return '';
+
+                    const minX = Math.min(...allX) - 0.8, maxX = Math.max(...allX) + 0.8;
+                    const minY = Math.min(...allY) - 0.8, maxY = Math.max(...allY) + 0.8;
+                    const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
+                    const W = 440, H = Math.min(340, Math.max(240, Math.round((spanY / spanX) * 440)));
+                    const scale = Math.min((W - 44) / spanX, (H - 44) / spanY);
+                    const offX = (W - spanX * scale) / 2 - minX * scale;
+                    const offY = (H - spanY * scale) / 2 + maxY * scale;
+
+                    const sx = (x) => (x * scale + offX).toFixed(2);
+                    const sy = (y) => (-y * scale + offY).toFixed(2);
+
+                    let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-md mx-auto my-3 bg-white rounded-2xl border border-slate-200 shadow-xs" xmlns="http://www.w3.org/2000/svg">`;
+
+                    circles.forEach(c => {
+                        svg += `<circle cx="${sx(c.O.x)}" cy="${sy(c.O.y)}" r="${(c.r * scale).toFixed(2)}" fill="none" stroke="#991b1b" stroke-width="1.6" />`;
+                    });
+
+                    polygons.forEach(poly => {
+                        const d = poly.map(p => `${sx(p.x)},${sy(p.y)}`).join(' ');
+                        svg += `<polygon points="${d}" fill="rgba(254, 242, 242, 0.35)" stroke="#0f172a" stroke-width="1.7" />`;
+                    });
+
+                    segments.forEach(s => {
+                        svg += `<line x1="${sx(s.p1.x)}" y1="${sy(s.p1.y)}" x2="${sx(s.p2.x)}" y2="${sy(s.p2.y)}" stroke="${s.color}" stroke-width="1.45" ${s.dashed ? 'stroke-dasharray="5,4"' : ''} />`;
+                    });
+
+                    rightAngles.forEach(({ A, B, C }) => {
+                        const v1x = A.x - B.x, v1y = A.y - B.y, l1 = Math.hypot(v1x, v1y) || 1;
+                        const v2x = C.x - B.x, v2y = C.y - B.y, l2 = Math.hypot(v2x, v2y) || 1;
+                        const sz = 10 / scale;
+                        const p1 = { x: B.x + (v1x / l1) * sz, y: B.y + (v1y / l1) * sz };
+                        const p2 = { x: B.x + (v2x / l2) * sz, y: B.y + (v2y / l2) * sz };
+                        const p3 = { x: p1.x + (v2x / l2) * sz, y: p1.y + (v2y / l2) * sz };
+                        svg += `<polyline points="${sx(p1.x)},${sy(p1.y)} ${sx(p3.x)},${sy(p3.y)} ${sx(p2.x)},${sy(p2.y)}" fill="none" stroke="#b91c1c" stroke-width="1.2" />`;
+                    });
+
+                    labels.forEach(({ name, p, pos }) => {
+                        const cx = parseFloat(sx(p.x)), cy = parseFloat(sy(p.y));
+                        svg += `<circle cx="${cx}" cy="${cy}" r="2.8" fill="#0f172a" />`;
+                        let dx = 0, dy = -10;
+                        if (pos.includes('below')) dy = 15;
+                        if (pos.includes('left')) dx = -12;
+                        if (pos.includes('right')) dx = 12;
+                        svg += `<text x="${(cx + dx).toFixed(1)}" y="${(cy + dy).toFixed(1)}" font-size="13" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" fill="#0f172a" text-anchor="middle">${name}</text>`;
+                    });
+
+                    svg += `</svg>`;
+                    return svg;
+                } catch (err) {
+                    return '';
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 3. CẨM NANG CÔNG THỨC TOÁN CHUYÊN 5 CHUYÊN ĐỀ
+            // -----------------------------------------------------------------
+            const MATH_HANDBOOK = [
+                {
+                    id: 'so-hoc',
+                    name: '1. Số Học & Đồng Dư',
+                    badge: 'Số học',
+                    items: [
+                        { title: 'Định lý Fermat nhỏ', formula: 'Nếu $p$ là số nguyên tố và $\\gcd(a,p)=1$ thì $a^{p-1} \\equiv 1 \\pmod{p}$. Tổng quát: $a^p \\equiv a \\pmod{p}$.' },
+                        { title: 'Số chính phương theo modulo', formula: '$n^2 \\equiv 0, 1 \\pmod{3}$; $\\; n^2 \\equiv 0, 1 \\pmod{4}$; $\\; n^2 \\equiv 0, 1, 4 \\pmod{8}$.' },
+                        { title: 'Hằng đẳng thức chia hết', formula: '$a^n - b^n \\vdots (a-b)$ với mọi $n \\in \\mathbb{N}^*$; $\\; a^{2k+1} + b^{2k+1} \\vdots (a+b)$.' },
+                        { title: 'Số ước dương của $N$', formula: 'Nếu $N = p_1^{\\alpha_1} p_2^{\\alpha_2}\\cdots p_k^{\\alpha_k}$ thì $d(N) = (\\alpha_1+1)(\\alpha_2+1)\\cdots(\\alpha_k+1)$.' }
+                    ]
+                },
+                {
+                    id: 'bat-dang-thuc',
+                    name: '2. Đại Số & Bất Đẳng Thức',
+                    badge: 'BĐT',
+                    items: [
+                        { title: 'BĐT AM-GM (Cauchy)', formula: 'Với $a, b, c \\ge 0$: $\\; a+b \\ge 2\\sqrt{ab}$; $\\; a+b+c \\ge 3\\sqrt[3]{abc}$.' },
+                        { title: 'BĐT Cauchy-Schwarz', formula: '$(a^2+b^2)(x^2+y^2) \\ge (ax+by)^2$. Dấu bằng khi $\\frac{a}{x} = \\frac{b}{y}$.' },
+                        { title: 'BĐT Engel (C-S phân thức)', formula: 'Với $x, y, z > 0$: $\\; \\frac{a^2}{x} + \\frac{b^2}{y} + \\frac{c^2}{z} \\ge \\frac{(a+b+c)^2}{x+y+z}$.' },
+                        { title: 'BĐT phụ hay dùng', formula: '$a^2+b^2+c^2 \\ge ab+bc+ca \\ge \\frac{(a+b+c)^2}{3}$; $\\; \\frac{1}{a}+\\frac{1}{b} \\ge \\frac{4}{a+b}$ ($a,b>0$).' }
+                    ]
+                },
+                {
+                    id: 'pt-hpt',
+                    name: '3. Phương Trình & Hệ PT',
+                    badge: 'PT - Hệ PT',
+                    items: [
+                        { title: 'Định lý Viète bậc 2', formula: 'Phương trình $ax^2+bx+c=0$ ($a\\ne 0, \\Delta \\ge 0$) có 2 nghiệm $x_1, x_2$: $\\; S = x_1+x_2 = -\\frac{b}{a}$, $\\; P = x_1x_2 = \\frac{c}{a}$.' },
+                        { title: 'Biểu thức đối xứng Viète', formula: '$x_1^2+x_2^2 = S^2 - 2P$; $\\; x_1^3+x_2^3 = S^3 - 3SP$; $\\; |x_1 - x_2| = \\sqrt{S^2 - 4P}$.' },
+                        { title: 'Hệ đối xứng loại 1', formula: 'Đặt $S = x+y$, $P = xy$ với điều kiện có nghiệm thực $S^2 \\ge 4P$.' },
+                        { title: 'Phương trình chứa căn', formula: '$\\sqrt{A} = B \\Leftrightarrow \\begin{cases} B \\ge 0 \\\\ A = B^2 \\end{cases}$; liên hợp $\\sqrt{A}-\\sqrt{B} = \\frac{A-B}{\\sqrt{A}+\\sqrt{B}}$.' }
+                    ]
+                },
+                {
+                    id: 'hinh-hoc',
+                    name: '4. Hình Học Đường Tròn',
+                    badge: 'Hình học',
+                    items: [
+                        { title: 'Tứ giác nội tiếp', formula: 'Tổng 2 góc đối bằng $180^\\circ$, hoặc 2 đỉnh kề cùng nhìn cạnh đối dưới 1 góc bằng nhau.' },
+                        { title: 'Phương tích đường tròn', formula: 'Cát tuyến $PAB, PCD$: $PA\\cdot PB = PC\\cdot PD$. Tiếp tuyến $PT$: $PT^2 = PA\\cdot PB$.' },
+                        { title: 'Định lý Ptolemy', formula: 'Tứ giác $ABCD$ nội tiếp $\\Rightarrow AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$.' },
+                        { title: 'Hệ thức lượng tam giác vuông', formula: '$\\triangle ABC$ vuông tại $A$, đường cao $AH$: $AB^2 = BH\\cdot BC$; $AH^2 = BH\\cdot CH$; $\\frac{1}{AH^2}=\\frac{1}{AB^2}+\\frac{1}{AC^2}$.' }
+                    ]
+                },
+                {
+                    id: 'to-hop',
+                    name: '5. Tổ Hợp & Dirichlet',
+                    badge: 'Tổ hợp',
+                    items: [
+                        { title: 'Nguyên lý Dirichlet', formula: 'Xếp $kn+1$ thỏ vào $n$ chuồng thì tồn tại ít nhất một chuồng chứa từ $k+1$ thỏ trở lên.' },
+                        { title: 'Nguyên lý cực hạn', formula: 'Xét phần tử lớn nhất/nhỏ nhất (đoạn thẳng ngắn nhất, góc lớn nhất, tổng nhỏ nhất) để suy ra mâu thuẫn.' },
+                        { title: 'Bất biến & Đơn biến', formula: 'Tìm đại lượng không đổi (tính chẵn lẻ, số dư mod $k$) hoặc tăng/giảm nghiêm ngặt sau mỗi bước biến đổi.' },
+                        { title: 'Đếm cặp & bắt tay', formula: 'Số cặp chọn từ $n$ phần tử là $\\frac{n(n-1)}{2}$. Tổng bậc các đỉnh trong đồ thị luôn là số chẵn.' }
+                    ]
+                }
+            ];
+
+            // -----------------------------------------------------------------
+            // 4. TRỌN BỘ 3 ĐỀ THI CHUẨN HUẾ (KÈM MÃ TKZ-EUCLIDE CÂU 7 -> SVG)
+            // -----------------------------------------------------------------
+            const SAMPLE_CAU7_TKZ = `\\begin{tikzpicture}
+\\tkzDefPoint(0,0){B}
+\\tkzDefPoint(6,0){C}
+\\tkzDefPoint(2.1,4.2){A}
+\\tkzDefMidPoint(A,C)\\tkzGetPoint{M}
+\\tkzDefPointBy[projection=onto B--M](A)\\tkzGetPoint{D}
+\\tkzDefCircle[circum](A,D,C)\\tkzGetPoint{O}
+\\tkzInterLC(B,C)(O,A)\\tkzGetPoints{E}{C2}
+\\tkzDrawCircle(O,A)
+\\tkzDrawPolygon(A,B,C)
+\\tkzDrawSegments(B M, A D, A E, D E)
+\\tkzDrawSegments[dashed, red](O A, O C)
+\\tkzMarkRightAngle(A,D,B)
+\\tkzLabelPoints[above](A)
+\\tkzLabelPoints[below left](B)
+\\tkzLabelPoints[below right](C,E)
+\\tkzLabelPoints[above right](M)
+\\tkzLabelPoints[left](D,O)
+\\end{tikzpicture}`;
+
+            const DEFAULT_EXAMS = [
+                {
+                    id: 'hue-hsg9-2025-2026',
+                    title: 'Đề thi HSG 9 tỉnh Thừa Thiên Huế, năm học 2025-2026',
+                    author: 'Sở GD&ĐT Thừa Thiên Huế — Biên soạn: Thầy Võ Quang Mẫn',
+                    grade: 'Lớp 9',
+                    system: 'HSG Toán 9 TP Huế',
+                    year: '2025-2026',
+                    duration: 150,
+                    pinned: true,
+                    questions: [
+                        {
+                            id: 'hsg-q1', type: 'essay', points: 3.0,
+                            content: 'Cho biểu thức $P = \\left(\\frac{\\sqrt{x}}{\\sqrt{x}-2} + \\frac{\\sqrt{x}}{\\sqrt{x}+2}\\right) : \\frac{2\\sqrt{x}}{x-4}$ với $x > 0, x \\neq 4$. Rút gọn $P$ và tìm các giá trị nguyên của $x$ để $\\frac{P}{\\sqrt{x}+1}$ nhận giá trị nguyên.',
+                            solution: 'Ta có $P = \\frac{\\sqrt{x}(\\sqrt{x}+2) + \\sqrt{x}(\\sqrt{x}-2)}{x-4} \\cdot \\frac{x-4}{2\\sqrt{x}} = \\frac{2x}{2\\sqrt{x}} = \\sqrt{x}$. Khi đó $\\frac{P}{\\sqrt{x}+1} = 1 - \\frac{1}{\\sqrt{x}+1}$. Vì $\\sqrt{x}+1 > 1$ nên không tồn tại $x > 0$ nguyên thỏa mãn (kiểm tra lại điều kiện biên).'
+                        },
+                        {
+                            id: 'hsg-q2', type: 'essay', points: 3.0,
+                            content: 'Giải phương trình: $\\sqrt{x^2 + 3x + 2} + \\sqrt{x^2 - x + 2} = 2\\sqrt{x^2 + x + 2}$.',
+                            solution: 'Bình phương hai vế (hai vế đều dương), ta được $2x^2+2x+4 + 2\\sqrt{(x^2+3x+2)(x^2-x+2)} = 4(x^2+x+2) \\Leftrightarrow \\sqrt{(x^2+3x+2)(x^2-x+2)} = x^2+x+2$. Đặt $a = x^2+x+2$, bình phương tiếp thu được $(a+2x)(a-2x) = a^2 \\Leftrightarrow -4x^2 = 0 \\Leftrightarrow x = 0$.'
+                        },
+                        {
+                            id: 'hsg-q3', type: 'essay', points: 3.0,
+                            content: 'Tìm tất cả các cặp số nguyên $(x; y)$ thỏa mãn phương trình: $x^2 + 2y^2 + 2xy - 4x - 2y + 3 = 0$.',
+                            solution: 'Viết lại phương trình: $(x + y - 2)^2 + (y + 1)^2 = 2$. Vì $x, y \\in \\mathbb{Z}$ nên $|x+y-2| = 1$ và $|y+1| = 1$. Giải 4 trường hợp thu được các cặp $(x; y) \\in \\{(3;0), (1;0), (5;-2), (3;-2)\\}$.'
+                        },
+                        {
+                            id: 'hsg-q4', type: 'essay', points: 2.0,
+                            content: 'Cho $a, b, c > 0$ thỏa mãn $a + b + c = 3$. Chứng minh rằng: $\\frac{a}{1+b^2} + \\frac{b}{1+c^2} + \\frac{c}{1+a^2} \\ge \\frac{3}{2}$.',
+                            solution: 'Sử dụng kỹ thuật Cauchy ngược dấu: $\\frac{a}{1+b^2} = a - \\frac{ab^2}{1+b^2} \\ge a - \\frac{ab^2}{2b} = a - \\frac{ab}{2}$. Cộng 3 BĐT tương tự ta có $VT \\ge (a+b+c) - \\frac{ab+bc+ca}{2} \\ge 3 - \\frac{(a+b+c)^2}{6} = 3 - \\frac{3}{2} = \\frac{3}{2}$. Dấu bằng khi $a=b=c=1$.'
+                        },
+                        {
+                            id: 'hsg-q5', type: 'essay', points: 2.0,
+                            content: 'Trong một bảng vuông $5 \\times 5$, mỗi ô viết một trong ba số $-1, 0, 1$. Chứng minh rằng tồn tại ít nhất hai tổng trong các tổng của 5 hàng, 5 cột và 2 đường chéo chính bằng nhau.',
+                            solution: 'Có tất cả $5 + 5 + 2 = 12$ tổng. Mỗi tổng là tổng của 5 số thuộc $\\{-1, 0, 1\\}$ nên nhận giá trị nguyên từ $-5$ đến $5$ (gồm 11 giá trị). Theo nguyên lý Dirichlet, có 12 tổng nhận tối đa 11 giá trị nên ít nhất 2 tổng bằng nhau.'
+                        },
+                        {
+                            id: 'hsg-q6', type: 'essay', points: 2.0,
+                            content: 'Cho đa thức $P(x) = x^3 + ax^2 + bx + c$ với $a, b, c \\in \\mathbb{Z}$ thỏa mãn $P(1) = 2025$ và $P(2) = 2026$. Chứng minh $P(3) - P(0)$ chia hết cho 3.',
+                            solution: 'Ta có $P(3) - P(0) = 27 + 9a + 3b \\equiv 0 \\pmod{3}$ với mọi $a, b \\in \\mathbb{Z}$. Vậy $P(3) - P(0) \\vdots 3$.'
+                        },
+                        {
+                            id: 'hsg-q7', type: 'essay', points: 5.0,
+                            content: 'Cho tam giác $ABC$ nhọn ($AB < AC$). Gọi $M$ là trung điểm cạnh $AC$. Kẻ $AD \\perp BM$ tại $D$. Đường tròn ngoại tiếp tam giác $ADC$ tâm $O$ cắt cạnh $BC$ tại điểm thứ hai là $E$ ($E \\neq C$). Chứng minh rằng:<br>a) Tứ giác $ADEC$ nội tiếp và $\\widehat{BDE} = \\widehat{BAC}$.<br>b) $BE \\cdot BC = BD \\cdot BM$.',
+                            tikz: SAMPLE_CAU7_TKZ,
+                            solution: 'a) Vì $E \\in (O)$ là đường tròn ngoại tiếp $\\triangle ADC$ nên tứ giác $ADEC$ nội tiếp. Suy ra $\\widehat{BDE} = \\widehat{ECA}$ (góc ngoài tại đỉnh $D$ bằng góc trong đối diện).<br>b) Xét $\\triangle BDE$ và $\\triangle BCM$ có góc $B$ chung và $\\widehat{BDE} = \\widehat{BCM}$ (do $ADEC$ nội tiếp) nên $\\triangle BDE \\sim \\triangle BCM$ (g.g) $\\Rightarrow \\frac{BD}{BC} = \\frac{BE}{BM} \\Rightarrow BD \\cdot BM = BE \\cdot BC$.'
+                        }
+                    ]
+                },
+                {
+                    id: 'hue-quochoc-vong2-2026',
+                    title: 'Đề thi thử vào 10 Chuyên Toán Quốc Học Huế — Vòng 2',
+                    author: 'Thầy Võ Quang Mẫn',
+                    grade: 'Lớp 9',
+                    system: 'Chuyên Toán Quốc Học Huế Vòng 2',
+                    year: '2025-2026',
+                    duration: 150,
+                    pinned: true,
+                    questions: [
+                        {
+                            id: 'qh2-q1', type: 'essay', points: 2.0,
+                            content: 'Cho $x, y, z$ là các số thực khác 0 thỏa mãn $x + y + z = 0$. Tính giá trị biểu thức: $A = \\frac{x^2}{x^2 - y^2 - z^2} + \\frac{y^2}{y^2 - z^2 - x^2} + \\frac{z^2}{z^2 - x^2 - y^2}$.',
+                            solution: 'Từ $x = -(y+z) \\Rightarrow x^2 = y^2 + z^2 + 2yz \\Rightarrow x^2 - y^2 - z^2 = 2yz$. Tương tự cho hai mẫu còn lại. Suy ra $A = \\frac{x^3+y^3+z^3}{2xyz} = \\frac{3xyz}{2xyz} = \\frac{3}{2}$.'
+                        },
+                        {
+                            id: 'qh2-q2', type: 'essay', points: 2.0,
+                            content: 'Giải hệ phương trình: $\\begin{cases} x^2 + y^2 + xy = 7 \\\\ x^3 + y^3 = 9 \\end{cases}$.',
+                            solution: 'Đặt $S = x+y, P = xy$ ($S^2 \\ge 4P$). Hệ trở thành $S^2 - P = 7$ và $S(S^2 - 3P) = 9$. Thế $P = S^2 - 7$ vào phương trình thứ hai: $S(21 - 2S^2) = 9 \\Leftrightarrow 2S^3 - 21S + 9 = 0 \\Leftrightarrow (S-3)(2S^2+6S-3)=0$. Với $S=3 \\Rightarrow P=2 \\Rightarrow (x;y) \\in \\{(1;2),(2;1)\\}$.'
+                        },
+                        {
+                            id: 'qh2-q3', type: 'essay', points: 2.0,
+                            content: 'Tìm tất cả các số nguyên tố $p$ sao cho $p^2 + 2$ cũng là số nguyên tố.',
+                            solution: 'Với $p = 2$: $p^2+2 = 6$ (hợp số). Với $p = 3$: $p^2+2 = 11$ (nguyên tố, nhận). Với $p > 3$: $p \\equiv \\pm 1 \\pmod 3 \\Rightarrow p^2 + 2 \\equiv 0 \\pmod 3$ và $p^2+2 > 3$ nên là hợp số. Vậy $p = 3$.'
+                        },
+                        {
+                            id: 'qh2-q4', type: 'essay', points: 3.0,
+                            content: 'Cho đường tròn $(O; R)$ và điểm $A$ nằm ngoài $(O)$. Kẻ hai tiếp tuyến $AB, AC$ tới $(O)$ ($B, C$ là tiếp điểm) và cát tuyến $ADE$ không đi qua $O$ ($D$ nằm giữa $A$ và $E$). Gọi $H$ là giao điểm của $OA$ và $BC$. Chứng minh:<br>a) $AB^2 = AD \\cdot AE$ và tứ giác $OHDE$ nội tiếp.<br>b) Tia $DA$ là tia phân giác của $\\widehat{HDE}$ (hoặc $\\widehat{DHE}$).',
+                            solution: 'a) $\\triangle ABD \\sim \\triangle AEB$ (g.g) $\\Rightarrow AB^2 = AD\\cdot AE$. Mặt khác trong $\\triangle ABO$ vuông tại $B$ có $BH \\perp OA$ nên $AB^2 = AH\\cdot AO$. Suy ra $AD\\cdot AE = AH\\cdot AO \\Rightarrow \\triangle ADH \\sim \\triangle AOE$ (c.g.c) $\\Rightarrow \\widehat{AHD} = \\widehat{AEO} \\Rightarrow$ tứ giác $OHDE$ nội tiếp.'
+                        },
+                        {
+                            id: 'qh2-q5', type: 'essay', points: 1.0,
+                            content: 'Cho $a, b, c > 0$ thỏa mãn $ab + bc + ca = 3$. Chứng minh $\\frac{1}{1+a^2} + \\frac{1}{1+b^2} + \\frac{1}{1+c^2} \\ge \\frac{3}{2}$.',
+                            solution: 'Ta có $\\frac{1}{1+a^2} = 1 - \\frac{a^2}{1+a^2} \\ge 1 - \\frac{a^2}{2a} = 1 - \\frac{a}{2}$? (Lưu ý: với $ab+bc+ca=3$, dùng $\\frac{1}{1+a^2} + \\frac{1}{1+b^2} \\ge \\frac{2}{1+ab}$ khi $ab \\le 1$ hoặc quy đồng trực tiếp thu được $abc(a+b+c) \\le 3$ đúng theo BĐT quen thuộc $(ab+bc+ca)^2 \\ge 3abc(a+b+c)$).'
+                        }
+                    ]
+                },
+                {
+                    id: 'hue-vao10-vong1-2026',
+                    title: 'Đề thi thử Toán Điều Kiện Vào 10 TP Huế — Vòng 1',
+                    author: 'Thầy Võ Quang Mẫn',
+                    grade: 'Lớp 9',
+                    system: 'Toán Điều Kiện Vào 10 Huế (Vòng 1)',
+                    year: '2025-2026',
+                    duration: 120,
+                    pinned: true,
+                    questions: [
+                        {
+                            id: 'v1-q1', type: 'mcq', points: 1.0,
+                            content: 'Điều kiện xác định của biểu thức $\\sqrt{2x - 6}$ là:',
+                            options: ['$x \\ge 3$', '$x > 3$', '$x \\le 3$', '$x \\ge -3$'],
+                            correctIndex: 0,
+                            solution: 'Biểu thức $\\sqrt{2x-6}$ xác định khi $2x - 6 \\ge 0 \\Leftrightarrow x \\ge 3$.'
+                        },
+                        {
+                            id: 'v1-q2', type: 'short', points: 1.0,
+                            content: 'Tính tổng hai nghiệm $x_1 + x_2$ của phương trình $x^2 - 7x + 10 = 0$.',
+                            correctAnswer: '7',
+                            solution: 'Phương trình có $\\Delta = 49 - 40 = 9 > 0$. Theo định lý Viète: $x_1 + x_2 = -\\frac{b}{a} = 7$.'
+                        },
+                        {
+                            id: 'v1-q3', type: 'essay', points: 2.5,
+                            content: 'Cho parabol $(P): y = x^2$ và đường thẳng $(d): y = 2x + m - 1$. Tìm $m$ để $(d)$ cắt $(P)$ tại hai điểm phân biệt có hoành độ $x_1, x_2$ thỏa mãn $x_1^2 + x_2^2 = 10$.',
+                            solution: 'Phương trình hoành độ giao điểm: $x^2 - 2x - m + 1 = 0$. $\\Delta\' = 1 - (-m+1) = m > 0$. Theo Viète: $x_1+x_2 = 2, x_1x_2 = 1-m$. Khi đó $x_1^2+x_2^2 = (x_1+x_2)^2 - 2x_1x_2 = 4 - 2(1-m) = 2 + 2m = 10 \\Leftrightarrow m = 4$ (thỏa mãn $m > 0$).'
+                        },
+                        {
+                            id: 'v1-q4', type: 'essay', points: 2.5,
+                            content: 'Giải bài toán bằng cách lập phương trình: Một ca nô xuôi dòng từ bến A đến bến B trên sông Hương dài 36 km, rồi ngược dòng từ B về A mất tổng cộng 5 giờ. Biết vận tốc dòng nước là 3 km/h. Tính vận tốc riêng của ca nô.',
+                            solution: 'Gọi vận tốc riêng của ca nô là $x$ (km/h, $x > 3$). Ta có phương trình $\\frac{36}{x+3} + \\frac{36}{x-3} = 5 \\Leftrightarrow 72x = 5(x^2 - 9) \\Leftrightarrow 5x^2 - 72x - 45 = 0 \\Leftrightarrow (x - 15)(5x + 3) = 0 \\Rightarrow x = 15$ km/h.'
+                        },
+                        {
+                            id: 'v1-q5', type: 'essay', points: 3.0,
+                            content: 'Cho nửa đường tròn tâm $O$ đường kính $AB = 2R$. Trên nửa đường tròn lấy điểm $C$ ($C \\neq A, B$). Kẻ $CH \\perp AB$ tại $H$. Gọi $I$ là trung điểm $AC$, tia $OI$ cắt tiếp tuyến tại $A$ của nửa đường tròn ở $M$. Chứng minh:<br>a) $MC$ là tiếp tuyến của đường tròn $(O)$.<br>b) $OM \\parallel BC$.',
+                            solution: 'a) Vì $I$ là trung điểm dây $AC$ nên $OI \\perp AC \\Rightarrow OM$ là đường trung trực của $AC \\Rightarrow MA = MC$. Suy ra $\\triangle OAM = \\triangle OCM$ (c.c.c) $\\Rightarrow \\widehat{OCM} = \\widehat{OAM} = 90^\\circ \\Rightarrow MC$ là tiếp tuyến của $(O)$.<br>b) Ta có $OM \\perp AC$ và $\\widehat{ACB} = 90^\\circ$ (góc nội tiếp chắn nửa đường tròn) $\\Rightarrow BC \\perp AC$. Suy ra $OM \\parallel BC$.'
+                        }
+                    ]
+                }
+            ];
+
+            // -----------------------------------------------------------------
+            // 5. TRẠNG THÁI ỨNG DỤNG & LOCALSTORAGE
+            // -----------------------------------------------------------------
+            const STORAGE_KEY = 'vqm_quochoc_v5_state';
+            let state = loadState();
+            let currentUser = null;
+            let currentExam = null;
+            let examAnswers = {};
+            let examSubmitted = false;
+            let timerInterval = null;
+            let secondsLeft = 0;
+            let studentFilter = 'ALL';
+            let studioQuestions = [];
+            let pendingStudentPhone = null;
+            let lockedStudentPhone = null;
+            let activeHandbookId = MATH_HANDBOOK[0].id;
+            let gradingSubId = null;
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (!parsed.exams || !parsed.exams.length) parsed.exams = DEFAULT_EXAMS;
+                        return parsed;
+                    }
+                } catch (e) {}
+                return {
+                    adminPassHash: null,
+                    teacherZaloPhone: '0988858559',
+                    students: [
+                        {
+                            name: 'Nguyễn Minh Khôi (Demo)',
+                            phone: '0914000001',
+                            passHash: hashSecret('123456'),
+                            grade: 'Lớp 9',
+                            target: 'Chuyên Toán Quốc Học Huế Vòng 2',
+                            status: 'approved',
+                            boundDeviceId: null,
+                            boundDeviceType: null,
+                            createdAt: new Date().toLocaleDateString('vi-VN')
+                        }
+                    ],
+                    exams: JSON.parse(JSON.stringify(DEFAULT_EXAMS)),
+                    submissions: []
+                };
+            }
+
+            function saveState() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            }
+
+            // -----------------------------------------------------------------
+            // 6. TIỆN ÍCH GIAO DIỆN (TOAST, CONFIRM, KATEX)
+            // -----------------------------------------------------------------
+            function showToast(msg, type = 'info') {
+                const box = document.getElementById('toast-box');
+                const el = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-700 text-white border-emerald-500',
+                    error: 'bg-rose-700 text-white border-rose-500',
+                    info: 'bg-navy-900 text-white border-amber-400/50'
+                };
+                el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold leading-snug transition-all ${colors[type] || colors.info}`;
+                el.textContent = msg;
+                box.appendChild(el);
+                setTimeout(() => { el.remove(); }, 3500);
+            }
+
+            function renderMath(el) {
+                if (window.renderMathInElement && el) {
+                    try {
+                        window.renderMathInElement(el, {
+                            delimiters: [
+                                { left: '$$', right: '$$', display: true },
+                                { left: '$', right: '$', display: false },
+                                { left: '\\(', right: '\\)', display: false },
+                                { left: '\\[', right: '\\]', display: true }
+                            ],
+                            throwOnError: false
+                        });
+                    } catch (e) {}
+                }
+            }
+
+            function openConfirm(title, msg, onOk) {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-msg').textContent = msg;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                const okBtn = document.getElementById('confirm-btn-ok');
+                const cancelBtn = document.getElementById('confirm-btn-cancel');
+                const cleanup = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+                okBtn.onclick = () => { cleanup(); if (onOk) onOk(); };
+                cancelBtn.onclick = cleanup;
+            }
+
+            function copyText(text, label) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(`Đã sao chép ${label || 'nội dung'}!`, 'success');
+                }).catch(() => {
+                    showToast('Không thể tự sao chép, vui lòng bôi đen để copy.', 'error');
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 7. RENDER CẨM NANG 5 CHUYÊN ĐỀ (TỔNG QUAN & PHÒNG THI)
+            // -----------------------------------------------------------------
+            function renderHandbook(tabsElId, bodyElId) {
+                const tabsEl = document.getElementById(tabsElId);
+                const bodyEl = document.getElementById(bodyElId);
+                if (!tabsEl || !bodyEl) return;
+
+                tabsEl.innerHTML = MATH_HANDBOOK.map(ch => {
+                    const active = ch.id === activeHandbookId;
+                    return `<button type="button" data-hb-id="${ch.id}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${active ? 'bg-quochoc-800 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-red-50'}">${ch.name}</button>`;
+                }).join('');
+
+                const topic = MATH_HANDBOOK.find(c => c.id === activeHandbookId) || MATH_HANDBOOK[0];
+                bodyEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` +
+                    topic.items.map(it => `
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-red-200 transition">
+                            <div class="text-xs font-extrabold text-quochoc-900 mb-1.5">${it.title}</div>
+                            <div class="text-xs text-slate-700 leading-relaxed">${it.formula}</div>
+                        </div>
+                    `).join('') + `</div>`;
+
+                renderMath(bodyEl);
+
+                tabsEl.querySelectorAll('button[data-hb-id]').forEach(btn => {
+                    btn.onclick = () => {
+                        activeHandbookId = btn.getAttribute('data-hb-id');
+                        renderHandbook('ov-handbook-tabs', 'ov-handbook-body');
+                        renderHandbook('modal-handbook-tabs', 'modal-handbook-body');
+                    };
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 8. KHỞI TẠO HIỂN THỊ THIẾT BỊ & LUỒNG ĐĂNG NHẬP / ĐĂNG KÝ / KHÓA MÁY
+            // -----------------------------------------------------------------
+            function updateDeviceBadges() {
+                const ids = ['hero-device-badge', 'auth-device-id', 'sidebar-device-id', 'pending-lock-dev'];
+                ids.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = CURRENT_DEVICE.id;
+                });
+                const types = ['auth-device-type', 'sidebar-device-type'];
+                types.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = CURRENT_DEVICE.type;
+                });
+            }
+
+            function showPendingCard(stu) {
+                pendingStudentPhone = stu.phone;
+                const codes = computePhoneCodes(stu.phone);
+                document.getElementById('auth-forms-container').classList.add('hidden');
+                document.getElementById('device-lock-card').classList.add('hidden');
+                document.getElementById('pending-zalo-card').classList.remove('hidden');
+
+                document.getElementById('pending-stu-summary').innerHTML =
+                    `Học sinh <strong>${stu.name}</strong> • SĐT: <strong class="font-mono">${stu.phone}</strong> (${stu.grade})`;
+                document.getElementById('pending-zalo-code').textContent = codes.zaloVerify;
+                document.getElementById('pending-zalo-code-inline').textContent = codes.zaloVerify;
+                document.getElementById('pending-lock-dev').textContent = `${CURRENT_DEVICE.id} (${CURRENT_DEVICE.type})`;
+                document.getElementById('link-open-zalo').href = `https://zalo.me/${normalizePhone(state.teacherZaloPhone)}`;
+                document.getElementById('input-activate-6digit').value = '';
+            }
+
+            function showDeviceLockCard(stu) {
+                lockedStudentPhone = stu.phone;
+                document.getElementById('auth-forms-container').classList.add('hidden');
+                document.getElementById('pending-zalo-card').classList.add('hidden');
+                document.getElementById('device-lock-card').classList.remove('hidden');
+
+                document.getElementById('lock-stu-summary').innerHTML =
+                    `Tài khoản <strong>${stu.name}</strong> (<span class="font-mono">${stu.phone}</span>) đang được khóa chặt ở một thiết bị khác.`;
+                document.getElementById('lock-bound-info').textContent = `${stu.boundDeviceId} (${stu.boundDeviceType || 'Thiết bị cũ'})`;
+                document.getElementById('lock-current-info').textContent = `${CURRENT_DEVICE.id} (${CURRENT_DEVICE.type})`;
+                document.getElementById('input-switch-device-code').value = '';
+            }
+
+            function resetAuthCards() {
+                document.getElementById('pending-zalo-card').classList.add('hidden');
+                document.getElementById('device-lock-card').classList.add('hidden');
+                document.getElementById('auth-forms-container').classList.remove('hidden');
+            }
+
+            function loginSuccess(user) {
+                currentUser = user;
+                document.getElementById('view-auth').classList.add('hidden');
+                document.getElementById('view-exam-room').classList.add('hidden');
+                document.getElementById('view-app').classList.remove('hidden');
+
+                document.getElementById('profile-name').textContent = user.name;
+                document.getElementById('profile-avatar').textContent = user.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+                document.getElementById('profile-badge').textContent = user.role === 'admin' ? 'Quản Trị • Thầy Mẫn' : `${user.grade} • ${user.target.slice(0, 18)}`;
+
+                document.getElementById('ov-name').textContent = user.name;
+                document.getElementById('ov-grade').textContent = user.grade || 'GV';
+                document.getElementById('ov-target').textContent = user.target || 'Quản trị lớp Chuyên Toán Huế';
+
+                const isAdmin = user.role === 'admin';
+                document.getElementById('admin-nav-group').classList.toggle('hidden', !isAdmin);
+                document.getElementById('role-switch-text').textContent = isAdmin ? 'Đang ở Quyền Thầy Mẫn' : 'Quyền Thầy Mẫn';
+
+                updateStatsAndBadges();
+                renderHandbook('ov-handbook-tabs', 'ov-handbook-body');
+                switchSection('overview');
+            }
+
+            // -----------------------------------------------------------------
+            // 9. ĐIỀU HƯỚNG DASHBOARD & RENDER CÁC TAB
+            // -----------------------------------------------------------------
+            function switchSection(sec) {
+                const sections = ['overview', 'exams', 'history', 'admin-students', 'admin-studio', 'admin-scores', 'admin-security'];
+                sections.forEach(s => {
+                    const el = document.getElementById('sec-' + s);
+                    if (el) el.classList.toggle('hidden', s !== sec);
+                });
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-nav') === sec;
+                    btn.className = active
+                        ? 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-quochoc-800 text-white shadow-md'
+                        : 'nav-btn w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white';
+                });
+
+                const titles = {
+                    overview: ['Tổng Quan & Cẩm Nang Toán Chuyên', 'Lộ trình Chuyên Toán Quốc Học Huế & HSG THCS'],
+                    exams: ['Kho Đề Thi Chuẩn Huế', 'Lọc đề theo khối lớp 6–9 và kỳ thi mục tiêu'],
+                    history: ['Lịch Sử Luyện Đề Cá Nhân', 'Xem lại bài nộp, lời phê và lời giải chi tiết'],
+                    'admin-students': ['Quản Lý Học Viên, Thiết Bị & 4 Mã Zalo', 'Khóa thiết bị duy nhất (DEV-XXXXXX) và đối chiếu Zalo 2 chiều'],
+                    'admin-studio': ['Studio Soạn Đề & Nhập LaTeX', 'Tự động bóc tách đề thi & biên dịch hình học tkz-euclide sang SVG'],
+                    'admin-scores': ['Bảng Điểm & Chấm Tự Luận', 'Chấm điểm, ghi lời phê và xuất báo cáo CSV'],
+                    'admin-security': ['Kho Đề & Bảo Mật Quản Trị', 'Đổi mật khẩu quản trị (hashSecret) & sao lưu JSON']
+                };
+                if (titles[sec]) {
+                    document.getElementById('topbar-title').textContent = titles[sec][0];
+                    document.getElementById('topbar-subtitle').textContent = titles[sec][1];
+                }
+
+                if (sec === 'overview') renderOverviewExams();
+                if (sec === 'exams') renderAllExams();
+                if (sec === 'history') renderHistory();
+                if (sec === 'admin-students') renderAdminStudents();
+                if (sec === 'admin-studio') renderStudioQuestions();
+                if (sec === 'admin-scores') renderAdminScores();
+                if (sec === 'admin-security') renderAdminSecurity();
+
+                // Đóng sidebar trên mobile
+                document.getElementById('app-sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            }
+
+            function updateStatsAndBadges() {
+                document.getElementById('badge-exam-total').textContent = state.exams.length;
+                document.getElementById('ov-stat-exams').textContent = state.exams.length;
+                const myDone = currentUser ? state.submissions.filter(s => s.studentPhone === currentUser.phone).length : 0;
+                document.getElementById('ov-stat-mydone').textContent = myDone;
+
+                const pendingCount = state.students.filter(s => s.status === 'pending').length;
+                const pBadge = document.getElementById('badge-pending-count');
+                pBadge.textContent = pendingCount;
+                pBadge.classList.toggle('hidden', pendingCount === 0);
+                document.getElementById('topbar-pending-dot').classList.toggle('hidden', pendingCount === 0);
+                document.getElementById('badge-sub-count').textContent = state.submissions.length;
+            }
+
+            function examCardHTML(ex) {
+                return `
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-red-200 transition">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-red-50 text-quochoc-800 text-[11px] font-extrabold">${ex.system}</span>
+                            <span class="text-[11px] font-bold text-slate-500">${ex.grade} • ${ex.year}</span>
+                        </div>
+                        <h4 class="text-base font-extrabold text-slate-900 leading-snug mb-2">${ex.title}</h4>
+                        <p class="text-xs text-slate-500 mb-4">${ex.author}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div class="text-xs font-bold text-slate-600">
+                            <span>${ex.questions.length} câu</span> • <span>${ex.duration} phút</span>
+                        </div>
+                        <button type="button" data-start-exam="${ex.id}" class="px-4 py-2 rounded-xl bg-quochoc-800 hover:bg-quochoc-700 text-white text-xs font-extrabold transition">
+                            Vào Thi →
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            function renderOverviewExams() {
+                const container = document.getElementById('overview-exams-list');
+                const pinned = state.exams.filter(e => e.pinned).slice(0, 3);
+                const list = pinned.length ? pinned : state.exams.slice(0, 3);
+                container.innerHTML = list.map(examCardHTML).join('');
+                bindStartExamButtons(container);
+            }
+
+            function renderAllExams() {
+                const grade = document.getElementById('filter-grade').value;
+                const sys = document.getElementById('filter-system').value;
+                const kw = document.getElementById('filter-keyword').value.trim().toLowerCase();
+
+                const filtered = state.exams.filter(ex => {
+                    if (grade !== 'ALL' && ex.grade !== grade) return false;
+                    if (sys !== 'ALL' && ex.system !== sys) return false;
+                    if (kw && !(ex.title.toLowerCase().includes(kw) || ex.year.toLowerCase().includes(kw))) return false;
+                    return true;
+                });
+
+                const container = document.getElementById('all-exams-list');
+                container.innerHTML = filtered.length
+                    ? filtered.map(examCardHTML).join('')
+                    : `<div class="col-span-full text-center py-10 text-sm text-slate-500">Không tìm thấy đề thi phù hợp bộ lọc.</div>`;
+                bindStartExamButtons(container);
+            }
+
+            function bindStartExamButtons(container) {
+                container.querySelectorAll('button[data-start-exam]').forEach(btn => {
+                    btn.onclick = () => startExam(btn.getAttribute('data-start-exam'));
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 10. PHÒNG THI TRỰC TUYẾN & NỘP BÀI
+            // -----------------------------------------------------------------
+            function startExam(examId, reviewSub = null) {
+                const ex = state.exams.find(e => e.id === examId);
+                if (!ex) return;
+                currentExam = ex;
+                examSubmitted = Boolean(reviewSub);
+                examAnswers = reviewSub ? JSON.parse(JSON.stringify(reviewSub.answers || {})) : {};
+                secondsLeft = ex.duration * 60;
+
+                document.getElementById('view-app').classList.add('hidden');
+                document.getElementById('view-exam-room').classList.remove('hidden');
+                document.getElementById('room-exam-system').textContent = ex.system;
+                document.getElementById('room-exam-title').textContent = ex.title;
+                document.getElementById('btn-submit-exam').classList.toggle('hidden', examSubmitted);
+
+                const banner = document.getElementById('room-result-banner');
+                if (reviewSub) {
+                    banner.classList.remove('hidden');
+                    document.getElementById('room-result-score').textContent = Number(reviewSub.score).toFixed(2);
+                    document.getElementById('room-result-desc').textContent = `Nộp lúc ${reviewSub.submittedAt}`;
+                    const fb = document.getElementById('room-result-feedback');
+                    if (reviewSub.feedback) {
+                        fb.textContent = 'Lời phê Thầy Mẫn: ' + reviewSub.feedback;
+                        fb.classList.remove('hidden');
+                    } else {
+                        fb.classList.add('hidden');
+                    }
+                } else {
+                    banner.classList.add('hidden');
+                }
+
+                renderExamQuestions();
+                updateAnswerGrid();
+                startTimer();
+            }
+
+            function startTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                const timerEl = document.getElementById('room-timer');
+                const tick = () => {
+                    const m = Math.floor(secondsLeft / 60);
+                    const s = secondsLeft % 60;
+                    timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                    if (examSubmitted) {
+                        clearInterval(timerInterval);
+                        return;
+                    }
+                    if (secondsLeft <= 0) {
+                        clearInterval(timerInterval);
+                        submitExam();
+                    } else {
+                        secondsLeft--;
+                    }
+                };
+                tick();
+                if (!examSubmitted) timerInterval = setInterval(tick, 1000);
+            }
+
+            function renderExamQuestions() {
+                const mainCol = document.getElementById('exam-main-col');
+                mainCol.innerHTML = currentExam.questions.map((q, idx) => {
+                    const svgHtml = q.tikz ? compileTkzEuclideToSVG(q.tikz) : '';
+                    let inputHtml = '';
+                    const val = examAnswers[q.id];
+
+                    if (q.type === 'mcq') {
+                        inputHtml = `<div class="space-y-2 mt-3">` + (q.options || []).map((opt, oi) => {
+                            const checked = val === oi ? 'checked' : '';
+                            const disabled = examSubmitted ? 'disabled' : '';
+                            return `<label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                                <input type="radio" name="q_${q.id}" value="${oi}" ${checked} ${disabled} data-qid="${q.id}" data-qtype="mcq" class="accent-quochoc-800">
+                                <span><strong>${String.fromCharCode(65 + oi)}.</strong> ${opt}</span>
+                            </label>`;
+                        }).join('') + `</div>`;
+                    } else if (q.type === 'short') {
+                        inputHtml = `<div class="mt-3">
+                            <input type="text" value="${val || ''}" ${examSubmitted ? 'disabled' : ''} data-qid="${q.id}" data-qtype="short" placeholder="Nhập đáp số..." class="w-full sm:w-64 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-sm font-bold">
+                        </div>`;
+                    } else {
+                        inputHtml = `<div class="mt-3">
+                            <textarea rows="4" ${examSubmitted ? 'disabled' : ''} data-qid="${q.id}" data-qtype="essay" placeholder="Trình bày hướng giải hoặc đáp số tự luận..." class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm">${val || ''}</textarea>
+                        </div>`;
+                    }
+
+                    const solHtml = examSubmitted ? `
+                        <div class="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed">
+                            <div class="font-extrabold text-emerald-800 mb-1">Lời giải chi tiết:</div>
+                            <div>${q.solution || 'Đang cập nhật.'}</div>
+                        </div>` : '';
+
+                    return `
+                    <div id="q-card-${idx}" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-quochoc-800 text-white text-xs font-extrabold">Câu ${idx + 1}</span>
+                            <span class="text-xs font-extrabold text-amber-700">${q.points || 1} điểm</span>
+                        </div>
+                        <div class="text-sm sm:text-[15px] text-slate-800 leading-relaxed latex-rich-content">${q.content}</div>
+                        ${svgHtml}
+                        ${inputHtml}
+                        ${solHtml}
+                    </div>`;
+                }).join('');
+
+                renderMath(mainCol);
+
+                mainCol.querySelectorAll('[data-qid]').forEach(el => {
+                    const handler = () => {
+                        const qid = el.getAttribute('data-qid');
+                        const qtype = el.getAttribute('data-qtype');
+                        if (qtype === 'mcq') examAnswers[qid] = parseInt(el.value, 10);
+                        else examAnswers[qid] = el.value;
+                        updateAnswerGrid();
+                    };
+                    el.addEventListener(el.type === 'radio' ? 'change' : 'input', handler);
+                });
+            }
+
+            function updateAnswerGrid() {
+                const grid = document.getElementById('room-answer-grid');
+                let answered = 0;
+                grid.innerHTML = currentExam.questions.map((q, idx) => {
+                    const v = examAnswers[q.id];
+                    const has = v !== undefined && v !== null && String(v).trim() !== '';
+                    if (has) answered++;
+                    return `<a href="#q-card-${idx}" class="py-2 rounded-xl text-center text-xs font-extrabold border ${has ? 'bg-quochoc-800 text-white border-quochoc-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">${idx + 1}</a>`;
+                }).join('');
+                document.getElementById('room-answered-stat').textContent = `${answered}/${currentExam.questions.length} câu`;
+            }
+
+            function submitExam() {
+                if (examSubmitted) return;
+                examSubmitted = true;
+                if (timerInterval) clearInterval(timerInterval);
+
+                let autoScore = 0;
+                currentExam.questions.forEach(q => {
+                    const ans = examAnswers[q.id];
+                    if (q.type === 'mcq' && ans === q.correctIndex) autoScore += Number(q.points || 1);
+                    if (q.type === 'short' && String(ans || '').trim().toLowerCase() === String(q.correctAnswer || '').trim().toLowerCase()) {
+                        autoScore += Number(q.points || 1);
+                    }
+                });
+
+                const sub = {
+                    id: 'sub_' + Date.now(),
+                    examId: currentExam.id,
+                    examTitle: currentExam.title,
+                    grade: currentExam.grade,
+                    system: currentExam.system,
+                    studentName: currentUser.name,
+                    studentPhone: currentUser.phone,
+                    answers: JSON.parse(JSON.stringify(examAnswers)),
+                    score: autoScore,
+                    feedback: '',
+                    submittedAt: new Date().toLocaleString('vi-VN')
+                };
+                state.submissions.unshift(sub);
+                saveState();
+                updateStatsAndBadges();
+
+                document.getElementById('btn-submit-exam').classList.add('hidden');
+                document.getElementById('room-result-banner').classList.remove('hidden');
+                document.getElementById('room-result-score').textContent = autoScore.toFixed(2);
+                document.getElementById('room-result-desc').textContent = 'Điểm trắc nghiệm/điền số đã chấm tự động. Phần tự luận sẽ được Thầy Mẫn chấm bổ sung.';
+                renderExamQuestions();
+                showToast('Đã nộp bài & mở khóa lời giải chi tiết!', 'success');
+            }
+
+            // -----------------------------------------------------------------
+            // 11. LỊCH SỬ LÀM BÀI
+            // -----------------------------------------------------------------
+            function renderHistory() {
+                const tbody = document.getElementById('history-tbody');
+                const list = state.submissions.filter(s => currentUser.role === 'admin' || s.studentPhone === currentUser.phone);
+                if (!list.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-xs">Chưa có bài nộp nào.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = list.map(s => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3.5 px-6 font-bold text-slate-900">${s.examTitle}</td>
+                        <td class="py-3.5 px-6 text-xs text-slate-600">${s.grade} • ${s.system}</td>
+                        <td class="py-3.5 px-6 text-xs text-slate-500">${s.submittedAt}</td>
+                        <td class="py-3.5 px-6 text-center font-mono font-black text-quochoc-800">${Number(s.score).toFixed(2)}</td>
+                        <td class="py-3.5 px-6 text-right">
+                            <button type="button" data-review-sub="${s.id}" class="px-3 py-1.5 rounded-lg bg-red-50 text-quochoc-800 text-xs font-extrabold">Xem bài</button>
+                        </td>
+                    </tr>
+                `).join('');
+                tbody.querySelectorAll('button[data-review-sub]').forEach(btn => {
+                    btn.onclick = () => {
+                        const sub = state.submissions.find(x => x.id === btn.getAttribute('data-review-sub'));
+                        if (sub) startExam(sub.examId, sub);
+                    };
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 12. ADMIN TAB 1: HỌC VIÊN, KHÓA THIẾT BỊ & 4 MÃ ZALO
+            // -----------------------------------------------------------------
+            function renderAdminStudents() {
+                document.getElementById('admin-teacher-zalo-phone').value = state.teacherZaloPhone || '';
+                document.getElementById('count-stu-pending').textContent = state.students.filter(s => s.status === 'pending').length;
+                document.getElementById('count-stu-approved').textContent = state.students.filter(s => s.status === 'approved').length;
+
+                const list = state.students.filter(s => studentFilter === 'ALL' || s.status === studentFilter);
+                const tbody = document.getElementById('admin-students-table');
+                if (!list.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-500">Không có học viên nào.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = list.map(stu => {
+                    const codes = computePhoneCodes(stu.phone);
+                    const isPending = stu.status === 'pending';
+                    const devText = stu.boundDeviceId
+                        ? `<div class="font-mono text-xs font-extrabold text-quochoc-800">${stu.boundDeviceId}</div><div class="text-[11px] text-slate-500">${stu.boundDeviceType || ''}</div>`
+                        : `<span class="text-xs text-slate-400 italic">Chưa khóa máy</span>`;
+                    return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3.5 px-5">
+                            <div class="font-bold text-slate-900">${stu.name}</div>
+                            <div class="text-[11px] text-slate-500">${stu.grade} • ${stu.target}</div>
+                        </td>
+                        <td class="py-3.5 px-5 font-mono text-xs space-y-0.5">
+                            <div class="font-black text-slate-900">${stu.phone} <span class="px-1.5 py-0.5 rounded bg-red-50 text-quochoc-800">${codes.zaloVerify}</span></div>
+                            <div class="text-[11px] text-emerald-700">Kích hoạt: <strong>${codes.activateCode}</strong></div>
+                            <div class="text-[11px] text-amber-700">Đổi máy: <strong>${codes.switchDeviceCode}</strong></div>
+                        </td>
+                        <td class="py-3.5 px-5">${devText}</td>
+                        <td class="py-3.5 px-5 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                                ${isPending ? 'Chờ duyệt' : 'Đã duyệt'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-right space-x-1.5 whitespace-nowrap">
+                            ${isPending ? `<button type="button" data-approve-phone="${stu.phone}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">Duyệt</button>` : ''}
+                            ${stu.boundDeviceId ? `<button type="button" data-unlock-dev="${stu.phone}" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">Mở khóa máy</button>` : ''}
+                            <button type="button" data-del-stu="${stu.phone}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+
+                tbody.querySelectorAll('button[data-approve-phone]').forEach(b => {
+                    b.onclick = () => {
+                        const s = state.students.find(x => x.phone === b.getAttribute('data-approve-phone'));
+                        if (s) { s.status = 'approved'; saveState(); updateStatsAndBadges(); renderAdminStudents(); showToast('Đã duyệt học viên!', 'success'); }
+                    };
+                });
+                tbody.querySelectorAll('button[data-unlock-dev]').forEach(b => {
+                    b.onclick = () => {
+                        const s = state.students.find(x => x.phone === b.getAttribute('data-unlock-dev'));
+                        if (s) {
+                            s.boundDeviceId = null;
+                            s.boundDeviceType = null;
+                            saveState();
+                            renderAdminStudents();
+                            showToast(`Đã mở khóa thiết bị cho ${s.name}!`, 'success');
+                        }
+                    };
+                });
+                tbody.querySelectorAll('button[data-del-stu]').forEach(b => {
+                    b.onclick = () => {
+                        const ph = b.getAttribute('data-del-stu');
+                        openConfirm('Xóa học viên', `Xóa hồ sơ SĐT ${ph}?`, () => {
+                            state.students = state.students.filter(x => x.phone !== ph);
+                            saveState(); updateStatsAndBadges(); renderAdminStudents();
+                        });
+                    };
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 13. ADMIN TAB 2: STUDIO SOẠN ĐỀ & PARSER LATEX
+            // -----------------------------------------------------------------
+            function renderStudioQuestions() {
+                const box = document.getElementById('studio-questions-container');
+                if (!studioQuestions.length) {
+                    box.innerHTML = `<div class="p-6 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">Chưa có câu hỏi nào. Bấm "Nạp mẫu" hoặc thêm câu hỏi bên trên.</div>`;
+                    return;
+                }
+                box.innerHTML = studioQuestions.map((q, idx) => `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-quochoc-800">Câu ${idx + 1} (${q.type.toUpperCase()}) • ${q.points}đ</span>
+                            <button type="button" data-rm-sq="${idx}" class="text-xs font-bold text-rose-600">Xóa</button>
+                        </div>
+                        <textarea data-edit-sq="${idx}" rows="2" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs">${q.content}</textarea>
+                        ${q.tikz ? compileTkzEuclideToSVG(q.tikz) : ''}
+                    </div>
+                `).join('');
+                renderMath(box);
+                box.querySelectorAll('[data-rm-sq]').forEach(b => {
+                    b.onclick = () => { studioQuestions.splice(parseInt(b.getAttribute('data-rm-sq'), 10), 1); renderStudioQuestions(); };
+                });
+                box.querySelectorAll('[data-edit-sq]').forEach(t => {
+                    t.oninput = () => { studioQuestions[parseInt(t.getAttribute('data-edit-sq'), 10)].content = t.value; };
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 14. ADMIN TAB 3 & 4: CHẤM ĐIỂM & BẢO MẬT QUẢN TRỊ
+            // -----------------------------------------------------------------
+            function renderAdminScores() {
+                const tbody = document.getElementById('admin-scores-table');
+                if (!state.submissions.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-500">Chưa có bài nộp nào.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = state.submissions.map(s => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3.5 px-6"><div class="font-bold text-slate-900">${s.studentName}</div><div class="font-mono text-[11px] text-slate-500">${s.studentPhone}</div></td>
+                        <td class="py-3.5 px-6 text-xs font-bold text-slate-700">${s.examTitle}</td>
+                        <td class="py-3.5 px-6 text-xs text-slate-500">${s.submittedAt}</td>
+                        <td class="py-3.5 px-6 text-center font-mono font-black text-quochoc-800">${Number(s.score).toFixed(2)}</td>
+                        <td class="py-3.5 px-6 text-right">
+                            <button type="button" data-grade-sub="${s.id}" class="px-3 py-1.5 rounded-lg bg-quochoc-800 text-white text-xs font-extrabold">Chấm bài</button>
+                        </td>
+                    </tr>
+                `).join('');
+                tbody.querySelectorAll('[data-grade-sub]').forEach(btn => {
+                    btn.onclick = () => openGradeModal(btn.getAttribute('data-grade-sub'));
+                });
+            }
+
+            function openGradeModal(subId) {
+                const sub = state.submissions.find(x => x.id === subId);
+                if (!sub) return;
+                gradingSubId = subId;
+                const ex = state.exams.find(e => e.id === sub.examId);
+                document.getElementById('grade-sub-title').textContent = `${sub.studentName} — ${sub.examTitle}`;
+                document.getElementById('grade-sub-score').value = sub.score;
+                document.getElementById('grade-sub-feedback').value = sub.feedback || '';
+                const body = document.getElementById('grade-sub-body');
+                body.innerHTML = (ex ? ex.questions : []).map((q, i) => `
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
+                        <div class="text-xs font-extrabold text-quochoc-800">Câu ${i + 1} (${q.points}đ)</div>
+                        <div class="text-xs text-slate-700">${q.content}</div>
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-mono text-slate-900">
+                            <strong>Bài làm:</strong> ${sub.answers[q.id] !== undefined ? sub.answers[q.id] : '(Bỏ trống)'}
+                        </div>
+                    </div>
+                `).join('');
+                renderMath(body);
+                const m = document.getElementById('grade-sub-modal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+            }
+
+            function renderAdminSecurity() {
+                const tbody = document.getElementById('admin-exams-manage-table');
+                tbody.innerHTML = state.exams.map(ex => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3.5 px-6 font-bold text-slate-900">${ex.title}</td>
+                        <td class="py-3.5 px-6 text-xs text-slate-600">${ex.grade} • ${ex.system} • ${ex.year}</td>
+                        <td class="py-3.5 px-6 text-center font-mono font-bold">${ex.questions.length}</td>
+                        <td class="py-3.5 px-6 text-right">
+                            <button type="button" data-del-exam="${ex.id}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa đề</button>
+                        </td>
+                    </tr>
+                `).join('');
+                tbody.querySelectorAll('[data-del-exam]').forEach(btn => {
+                    btn.onclick = () => {
+                        const id = btn.getAttribute('data-del-exam');
+                        openConfirm('Xóa đề thi', 'Bạn chắc chắn muốn xóa đề thi này?', () => {
+                            state.exams = state.exams.filter(e => e.id !== id);
+                            saveState(); updateStatsAndBadges(); renderAdminSecurity();
+                        });
+                    };
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 15. GẮN SỰ KIỆN TOÀN HỆ THỐNG
+            // -----------------------------------------------------------------
+            function bindEvents() {
+                // Chuyển Tab Đăng nhập / Đăng ký
+                const tabLogin = document.getElementById('tab-btn-login');
+                const tabReg = document.getElementById('tab-btn-register');
+                const fLogin = document.getElementById('form-login');
+                const fReg = document.getElementById('form-register');
+
+                tabLogin.onclick = () => {
+                    fLogin.classList.remove('hidden'); fReg.classList.add('hidden');
+                    tabLogin.className = 'flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-quochoc-800 shadow-xs transition';
+                    tabReg.className = 'flex-1 py-2.5 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition';
+                };
+                tabReg.onclick = () => {
+                    fReg.classList.remove('hidden'); fLogin.classList.add('hidden');
+                    tabReg.className = 'flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-quochoc-800 shadow-xs transition';
+                    tabLogin.className = 'flex-1 py-2.5 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition';
+                };
+
+                // Đăng ký học viên
+                fReg.onsubmit = (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('reg-name').value.trim();
+                    const phone = normalizePhone(document.getElementById('reg-phone').value);
+                    const grade = document.getElementById('reg-grade').value;
+                    const target = document.getElementById('reg-target').value;
+                    const pass = document.getElementById('reg-pass').value;
+                    if (phone.length < 10) return showToast('Vui lòng nhập SĐT Zalo đủ 10 chữ số.', 'error');
+                    if (state.students.some(s => s.phone === phone)) return showToast('SĐT này đã đăng ký. Vui lòng chuyển sang Đăng nhập.', 'error');
+
+                    const stu = {
+                        name, phone, passHash: hashSecret(pass), grade, target,
+                        status: 'pending', boundDeviceId: null, boundDeviceType: null,
+                        createdAt: new Date().toLocaleDateString('vi-VN')
+                    };
+                    state.students.unshift(stu);
+                    saveState();
+                    showPendingCard(stu);
+                    showToast('Đã ghi nhận SĐT! Hãy gửi mã QH-XXXX cho Thầy Mẫn qua Zalo.', 'success');
+                };
+
+                // Đăng nhập học viên + Kiểm tra Khóa Thiết Bị Duy Nhất
+                fLogin.onsubmit = (e) => {
+                    e.preventDefault();
+                    const phone = normalizePhone(document.getElementById('login-phone').value);
+                    const pass = document.getElementById('login-pass').value;
+                    const stu = state.students.find(s => s.phone === phone);
+                    if (!stu) return showToast('Số điện thoại chưa đăng ký trên hệ thống.', 'error');
+                    if (stu.passHash !== hashSecret(pass)) return showToast('Mật khẩu không chính xác.', 'error');
+
+                    if (stu.status === 'pending') {
+                        showPendingCard(stu);
+                        return;
+                    }
+                    // Nếu đã duyệt nhưng chưa khóa thiết bị -> khóa vào máy hiện tại
+                    if (!stu.boundDeviceId) {
+                        stu.boundDeviceId = CURRENT_DEVICE.id;
+                        stu.boundDeviceType = CURRENT_DEVICE.type;
+                        saveState();
+                        loginSuccess({ ...stu, role: 'student' });
+                        showToast(`Đã khóa thiết bị ${CURRENT_DEVICE.id} cho SĐT ${stu.phone}.`, 'success');
+                        return;
+                    }
+                    // Nếu khóa ở thiết bị khác -> hiện màn hình bảo vệ yêu cầu Mã Chuyển Đổi 6 số
+                    if (stu.boundDeviceId !== CURRENT_DEVICE.id) {
+                        showDeviceLockCard(stu);
+                        return;
+                    }
+                    loginSuccess({ ...stu, role: 'student' });
+                };
+
+                // Kích hoạt bằng Mã Kích Hoạt 6 chữ số (khóa chặt vào thiết bị hiện tại)
+                document.getElementById('btn-activate-6digit').onclick = () => {
+                    const inputCode = document.getElementById('input-activate-6digit').value.trim();
+                    const stu = state.students.find(s => s.phone === pendingStudentPhone);
+                    if (!stu) return;
+                    const codes = computePhoneCodes(stu.phone);
+                    if (inputCode !== codes.activateCode) {
+                        return showToast('Mã Kích Hoạt 6 chữ số không đúng. Vui lòng kiểm tra lại tin nhắn Zalo từ Thầy Mẫn.', 'error');
+                    }
+                    stu.status = 'approved';
+                    stu.boundDeviceId = CURRENT_DEVICE.id;
+                    stu.boundDeviceType = CURRENT_DEVICE.type;
+                    saveState();
+                    showToast(`Kích hoạt thành công & khóa vào máy ${CURRENT_DEVICE.id}!`, 'success');
+                    loginSuccess({ ...stu, role: 'student' });
+                };
+
+                // Chuyển đổi thiết bị bằng Mã Chuyển Đổi 6 chữ số
+                document.getElementById('btn-confirm-switch-device').onclick = () => {
+                    const inputCode = document.getElementById('input-switch-device-code').value.trim();
+                    const stu = state.students.find(s => s.phone === lockedStudentPhone);
+                    if (!stu) return;
+                    const codes = computePhoneCodes(stu.phone);
+                    if (inputCode !== codes.switchDeviceCode) {
+                        return showToast('Mã Chuyển Đổi Thiết Bị 6 chữ số không chính xác.', 'error');
+                    }
+                    stu.boundDeviceId = CURRENT_DEVICE.id;
+                    stu.boundDeviceType = CURRENT_DEVICE.type;
+                    saveState();
+                    showToast(`Đã chuyển khóa sang thiết bị mới ${CURRENT_DEVICE.id}!`, 'success');
+                    loginSuccess({ ...stu, role: 'student' });
+                };
+
+                document.getElementById('btn-copy-zalo-msg').onclick = () => {
+                    const stu = state.students.find(s => s.phone === pendingStudentPhone);
+                    if (!stu) return;
+                    const codes = computePhoneCodes(stu.phone);
+                    copyText(`Thưa Thầy Mẫn, em là ${stu.name} (${stu.grade}). SĐT: ${stu.phone} — Mã đối chiếu: ${codes.zaloVerify} — Thiết bị: ${CURRENT_DEVICE.id} (${CURRENT_DEVICE.type}). Em xin Thầy Mã Kích Hoạt 6 chữ số ạ!`, 'tin nhắn Zalo');
+                };
+
+                document.getElementById('btn-back-to-login').onclick = resetAuthCards;
+                document.getElementById('btn-cancel-device-lock').onclick = resetAuthCards;
+
+                // Trải nghiệm học sinh demo
+                document.getElementById('btn-demo-student').onclick = () => {
+                    loginSuccess({
+                        name: 'Nguyễn Minh Khôi (Demo)',
+                        phone: '0914000001',
+                        grade: 'Lớp 9',
+                        target: 'Chuyên Toán Quốc Học Huế Vòng 2',
+                        role: 'student'
+                    });
+                };
+
+                // Cổng Bảo Mật Quản Trị Viên (hashSecret)
+                const openAdminModal = () => {
+                    const modal = document.getElementById('admin-auth-modal');
+                    const isFirstSetup = !state.adminPassHash;
+                    document.getElementById('admin-setup-notice').classList.toggle('hidden', !isFirstSetup);
+                    document.getElementById('admin-confirm-wrap').classList.toggle('hidden', !isFirstSetup);
+                    document.getElementById('admin-pass-input').value = '';
+                    document.getElementById('admin-pass-confirm').value = '';
+                    document.getElementById('btn-submit-admin-modal').textContent = isFirstSetup ? 'Lưu Mật Khẩu & Vào Quản Trị' : 'Xác Thực & Vào Quản Trị';
+                    modal.classList.remove('hidden'); modal.classList.add('flex');
+                };
+                document.getElementById('btn-open-admin').onclick = openAdminModal;
+                document.getElementById('btn-switch-role').onclick = () => {
+                    if (currentUser && currentUser.role === 'admin') {
+                        switchSection('admin-students');
+                    } else {
+                        openAdminModal();
+                    }
+                };
+                const closeAdminModal = () => {
+                    const modal = document.getElementById('admin-auth-modal');
+                    modal.classList.add('hidden'); modal.classList.remove('flex');
+                };
+                document.getElementById('btn-close-admin-modal').onclick = closeAdminModal;
+                document.getElementById('btn-cancel-admin-modal').onclick = closeAdminModal;
+
+                document.getElementById('admin-auth-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    const p1 = document.getElementById('admin-pass-input').value;
+                    if (!state.adminPassHash) {
+                        const p2 = document.getElementById('admin-pass-confirm').value;
+                        if (p1 !== p2) return showToast('Mật khẩu xác nhận không khớp.', 'error');
+                        state.adminPassHash = hashSecret(p1);
+                        saveState();
+                        closeAdminModal();
+                        loginSuccess({ name: 'Thầy Võ Quang Mẫn', phone: state.teacherZaloPhone, grade: 'GV', target: 'Quản trị lớp Chuyên Toán', role: 'admin' });
+                        showToast('Đã thiết lập mật khẩu quản trị bằng hàm băm an toàn!', 'success');
+                    } else {
+                        if (hashSecret(p1) !== state.adminPassHash) return showToast('Mật khẩu quản trị không đúng.', 'error');
+                        closeAdminModal();
+                        loginSuccess({ name: 'Thầy Võ Quang Mẫn', phone: state.teacherZaloPhone, grade: 'GV', target: 'Quản trị lớp Chuyên Toán', role: 'admin' });
+                    }
+                };
+
+                // Đổi mật khẩu quản trị trong Tab 4
+                document.getElementById('btn-update-admin-pass').onclick = () => {
+                    const oldP = document.getElementById('input-old-admin-pass').value;
+                    const newP = document.getElementById('input-new-admin-pass').value;
+                    if (state.adminPassHash && hashSecret(oldP) !== state.adminPassHash) {
+                        return showToast('Mật khẩu hiện tại không chính xác.', 'error');
+                    }
+                    if (!newP || newP.length < 6) return showToast('Mật khẩu mới phải có ít nhất 6 ký tự.', 'error');
+                    state.adminPassHash = hashSecret(newP);
+                    saveState();
+                    document.getElementById('input-old-admin-pass').value = '';
+                    document.getElementById('input-new-admin-pass').value = '';
+                    showToast('Đã cập nhật mật khẩu quản trị (hashSecret)!', 'success');
+                };
+
+                // Tra cứu Bộ 4 Mã Zalo 2 Chiều (Admin Tab 1)
+                document.getElementById('btn-lookup-zalo').onclick = () => {
+                    const ph = normalizePhone(document.getElementById('admin-lookup-phone').value);
+                    if (ph.length < 10) return showToast('Nhập đủ 10 chữ số SĐT học sinh.', 'error');
+                    const c = computePhoneCodes(ph);
+                    const stu = state.students.find(s => s.phone === ph);
+                    const box = document.getElementById('admin-lookup-result');
+                    box.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-900">SĐT: <span class="font-mono">${ph}</span> ${stu ? `— ${stu.name}` : '(Chưa có hồ sơ)'}</span>
+                                <span class="px-2 py-0.5 rounded bg-red-100 text-quochoc-800 font-mono font-black">${c.zaloVerify}</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                                    <div class="text-[10px] font-bold text-emerald-800">Mã Kích Hoạt (6 số)</div>
+                                    <div class="font-mono font-black text-sm text-emerald-950 select-all">${c.activateCode}</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                                    <div class="text-[10px] font-bold text-amber-800">Mã Đổi Máy (6 số)</div>
+                                    <div class="font-mono font-black text-sm text-amber-950 select-all">${c.switchDeviceCode}</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                                    <div class="text-[10px] font-bold text-slate-700">Mã Khôi Phục (6 số)</div>
+                                    <div class="font-mono font-black text-sm text-slate-900 select-all">${c.resetPassCode}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                };
+
+                // Thêm & duyệt nhanh học viên
+                document.getElementById('btn-quick-approve-stu').onclick = () => {
+                    const name = document.getElementById('quick-stu-name').value.trim();
+                    const phone = normalizePhone(document.getElementById('quick-stu-phone').value);
+                    const grade = document.getElementById('quick-stu-grade').value;
+                    if (!name || phone.length < 10) return showToast('Nhập đầy đủ Họ tên và SĐT 10 số.', 'error');
+                    if (state.students.some(s => s.phone === phone)) return showToast('SĐT này đã tồn tại.', 'error');
+                    state.students.unshift({
+                        name, phone, passHash: hashSecret('123456'), grade,
+                        target: 'Chuyên Toán Quốc Học Huế Vòng 2', status: 'approved',
+                        boundDeviceId: null, boundDeviceType: null,
+                        createdAt: new Date().toLocaleDateString('vi-VN')
+                    });
+                    saveState(); updateStatsAndBadges(); renderAdminStudents();
+                    document.getElementById('quick-stu-name').value = '';
+                    document.getElementById('quick-stu-phone').value = '';
+                    showToast('Đã tạo & duyệt học viên thành công!', 'success');
+                };
+
+                document.getElementById('btn-save-teacher-zalo').onclick = () => {
+                    state.teacherZaloPhone = normalizePhone(document.getElementById('admin-teacher-zalo-phone').value);
+                    saveState();
+                    showToast('Đã lưu SĐT Zalo Thầy Mẫn!', 'success');
+                };
+
+                document.querySelectorAll('.st-filter').forEach(btn => {
+                    btn.onclick = () => {
+                        studentFilter = btn.getAttribute('data-st-filter');
+                        document.querySelectorAll('.st-filter').forEach(x => {
+                            const act = x === btn;
+                            x.className = act ? 'st-filter px-3 py-1.5 rounded-xl text-xs font-extrabold bg-quochoc-800 text-white' : 'st-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+                        });
+                        renderAdminStudents();
+                    };
+                });
+
+                // Điều hướng Sidebar & Overview
+                document.querySelectorAll('.nav-btn').forEach(b => {
+                    b.onclick = () => switchSection(b.getAttribute('data-nav'));
+                });
+                document.getElementById('btn-ov-goto-exams').onclick = () => switchSection('exams');
+                document.getElementById('btn-ov-see-all').onclick = () => switchSection('exams');
+                document.getElementById('btn-logout').onclick = () => {
+                    currentUser = null;
+                    document.getElementById('view-app').classList.add('hidden');
+                    document.getElementById('view-auth').classList.remove('hidden');
+                    resetAuthCards();
+                };
+
+                // Mobile sidebar
+                document.getElementById('btn-open-sidebar').onclick = () => {
+                    document.getElementById('app-sidebar').classList.remove('-translate-x-full');
+                    document.getElementById('sidebar-overlay').classList.remove('hidden');
+                };
+                const closeSb = () => {
+                    document.getElementById('app-sidebar').classList.add('-translate-x-full');
+                    document.getElementById('sidebar-overlay').classList.add('hidden');
+                };
+                document.getElementById('btn-close-sidebar').onclick = closeSb;
+                document.getElementById('sidebar-overlay').onclick = closeSb;
+
+                // Bộ lọc đề thi
+                ['filter-grade', 'filter-system', 'filter-keyword'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', renderAllExams);
+                });
+                document.getElementById('btn-reset-filters').onclick = () => {
+                    document.getElementById('filter-grade').value = 'ALL';
+                    document.getElementById('filter-system').value = 'ALL';
+                    document.getElementById('filter-keyword').value = '';
+                    renderAllExams();
+                };
+
+                // Phòng thi: Cẩm nang, Giấy nháp, Tập trung, Nộp bài, Thoát
+                document.getElementById('btn-open-handbook-room').onclick = () => {
+                    renderHandbook('modal-handbook-tabs', 'modal-handbook-body');
+                    const m = document.getElementById('handbook-modal');
+                    m.classList.remove('hidden'); m.classList.add('flex');
+                };
+                document.getElementById('btn-close-handbook-modal').onclick = () => {
+                    const m = document.getElementById('handbook-modal');
+                    m.classList.add('hidden'); m.classList.remove('flex');
+                };
+                document.getElementById('btn-toggle-scratchpad').onclick = () => {
+                    document.getElementById('room-scratchpad').classList.toggle('hidden');
+                };
+                document.getElementById('btn-close-scratchpad').onclick = () => {
+                    document.getElementById('room-scratchpad').classList.add('hidden');
+                };
+                document.getElementById('btn-toggle-focus').onclick = () => {
+                    document.body.classList.toggle('focus-mode');
+                };
+                document.getElementById('btn-submit-exam').onclick = () => {
+                    openConfirm('Nộp bài thi', 'Bạn chắc chắn muốn nộp bài và mở khóa lời giải chi tiết?', submitExam);
+                };
+                const exitRoom = () => {
+                    if (timerInterval) clearInterval(timerInterval);
+                    document.body.classList.remove('focus-mode');
+                    document.getElementById('view-exam-room').classList.add('hidden');
+                    document.getElementById('view-app').classList.remove('hidden');
+                    switchSection('exams');
+                };
+                document.getElementById('btn-exit-exam').onclick = exitRoom;
+                document.getElementById('btn-back-exams-after-sub').onclick = exitRoom;
+
+                // Studio soạn đề & LaTeX
+                document.getElementById('btn-load-sample-latex').onclick = () => {
+                    document.getElementById('latex-raw-textarea').value =
+                        `\\begin{ex}\nCho tam giác $ABC$ nhọn ($AB < AC$). Gọi $M$ là trung điểm $AC$, kẻ $AD \\perp BM$ tại $D$. Đường tròn $(ADC)$ cắt $BC$ tại $E$. Chứng minh $BE \\cdot BC = BD \\cdot BM$.\n${SAMPLE_CAU7_TKZ}\n\\loigiai{Tứ giác $ADEC$ nội tiếp nên $\\triangle BDE \\sim \\triangle BCM$ (g.g).}\n\\end{ex}`;
+                };
+                document.getElementById('btn-parse-latex').onclick = () => {
+                    const raw = document.getElementById('latex-raw-textarea').value;
+                    const reEx = /\\begin\{ex\}([\s\S]*?)\\end\{ex\}/g;
+                    let m, count = 0;
+                    while ((m = reEx.exec(raw)) !== null) {
+                        let block = m[1];
+                        let tikz = '';
+                        const tm = block.match(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/);
+                        if (tm) { tikz = tm[0]; block = block.replace(tm[0], ''); }
+                        let sol = '';
+                        const sm = block.match(/\\loigiai\{([\s\S]*)\}/);
+                        if (sm) { sol = sm[1].trim(); block = block.replace(sm[0], ''); }
+                        studioQuestions.push({ id: 'sq_' + Date.now() + '_' + count, type: 'essay', points: 2.0, content: block.trim(), tikz, solution: sol });
+                        count++;
+                    }
+                    document.getElementById('latex-parse-msg').textContent = count ? `Đã bóc tách thành công ${count} câu hỏi!` : 'Không tìm thấy môi trường \\begin{ex}...\\end{ex}.';
+                    renderStudioQuestions();
+                };
+                document.getElementById('btn-add-q-mcq').onclick = () => {
+                    studioQuestions.push({ id: 'sq_' + Date.now(), type: 'mcq', points: 1.0, content: 'Câu trắc nghiệm mới...', options: ['Đáp án A', 'Đáp án B', 'Đáp án C', 'Đáp án D'], correctIndex: 0, solution: '' });
+                    renderStudioQuestions();
+                };
+                document.getElementById('btn-add-q-short').onclick = () => {
+                    studioQuestions.push({ id: 'sq_' + Date.now(), type: 'short', points: 1.0, content: 'Câu điền đáp số mới...', correctAnswer: '0', solution: '' });
+                    renderStudioQuestions();
+                };
+                document.getElementById('btn-add-q-essay').onclick = () => {
+                    studioQuestions.push({ id: 'sq_' + Date.now(), type: 'essay', points: 2.0, content: 'Câu tự luận mới...', solution: '' });
+                    renderStudioQuestions();
+                };
+                document.getElementById('studio-publish-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    if (!studioQuestions.length) return showToast('Vui lòng thêm ít nhất 1 câu hỏi.', 'error');
+                    state.exams.unshift({
+                        id: 'ex_' + Date.now(),
+                        title: document.getElementById('st-exam-title').value.trim(),
+                        author: document.getElementById('st-exam-author').value.trim(),
+                        grade: document.getElementById('st-exam-grade').value,
+                        system: document.getElementById('st-exam-system').value,
+                        year: document.getElementById('st-exam-year').value.trim(),
+                        duration: parseInt(document.getElementById('st-exam-duration').value, 10) || 120,
+                        pinned: document.getElementById('st-exam-pinned').checked,
+                        questions: JSON.parse(JSON.stringify(studioQuestions))
+                    });
+                    studioQuestions = [];
+                    saveState(); updateStatsAndBadges(); renderStudioQuestions();
+                    showToast('Đã xuất bản đề thi lên Kho Đề!', 'success');
+                };
+
+                // Chấm bài & Sao lưu JSON / CSV
+                const closeGradeModal = () => {
+                    const m = document.getElementById('grade-sub-modal');
+                    m.classList.add('hidden'); m.classList.remove('flex');
+                };
+                document.getElementById('btn-close-grade-modal').onclick = closeGradeModal;
+                document.getElementById('btn-done-grade-modal').onclick = closeGradeModal;
+                document.getElementById('btn-save-grade-sub').onclick = () => {
+                    const sub = state.submissions.find(x => x.id === gradingSubId);
+                    if (sub) {
+                        sub.score = parseFloat(document.getElementById('grade-sub-score').value) || 0;
+                        sub.feedback = document.getElementById('grade-sub-feedback').value.trim();
+                        saveState(); renderAdminScores(); closeGradeModal();
+                        showToast('Đã lưu điểm và lời phê!', 'success');
+                    }
+                };
+
+                document.getElementById('btn-export-csv').onclick = () => {
+                    const rows = [['HocSinh', 'SDT', 'DeThi', 'Diem', 'ThoiGian']];
+                    state.submissions.forEach(s => rows.push([s.studentName, s.studentPhone, s.examTitle, s.score, s.submittedAt]));
+                    const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+                    a.download = 'bang_diem_toan_thay_man.csv';
+                    a.click();
+                };
+
+                document.getElementById('btn-export-json').onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+                    a.download = 'backup_toan_thay_man_v5.json';
+                    a.click();
+                };
+
+                document.getElementById('input-import-json').onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        try {
+                            const parsed = JSON.parse(reader.result);
+                            if (parsed.exams && parsed.students) {
+                                state = parsed;
+                                saveState(); updateStatsAndBadges(); renderAdminSecurity();
+                                showToast('Đã phục hồi dữ liệu thành công!', 'success');
+                            }
+                        } catch (err) { showToast('File JSON không hợp lệ.', 'error'); }
+                    };
+                    reader.readAsText(file);
+                };
+            }
+
+            // KHỞI CHẠY ỨNG DỤNG
+            updateDeviceBadges();
+            bindEvents();
+        })();
+    </script>
+</body>
+</html>
