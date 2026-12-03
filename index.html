@@ -215,7 +215,7 @@
         <button onclick="closeAdminLoginModal()" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold">Đóng</button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        Chỉ <b>Admin</b> mới có quyền Thêm/Xóa Đề thi, Chủ đề, Bài tập hằng ngày, Liên kết dữ liệu và Dịch Online. (Mật khẩu mặc định: <code class="text-amber-300 font-bold">admin123</code>)
+        Chỉ <b>Admin</b> mới có quyền Thêm/Xóa Đề thi, Chủ đề, Bài tập hằng ngày, Liên kết dữ liệu và Dịch Online. (Mật khẩu mặc định: <code class="text-amber-300 font-bold">voquangman</code>)
       </p>
       <div>
         <label class="block text-xs font-bold text-slate-300 mb-1">Nhập mật khẩu Admin:</label>
@@ -2684,7 +2684,7 @@
     const STORAGE_KEY = "l2w_portal_library_v2";
     const HIDDEN_BUILTIN_KEY = "l2w_portal_hidden_builtin_v2";
     const ADMIN_SESSION_KEY = "l2w_admin_authenticated_v1";
-    const ADMIN_PASSCODE = "admin123";
+    const ADMIN_PASSCODE = "voquangman";
     let isAdminUser = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
 
     function applyRolePermissionsUI() {
@@ -2748,7 +2748,7 @@
         loadActiveItemIntoStage();
         showAutoSaveToast("✅ Đăng nhập Admin thành công! Đã mở khóa Thêm/Xóa, Liên kết dữ liệu & Dịch Online.", "success");
       } else {
-        err.textContent = "❌ Sai mật khẩu Admin! (Mật khẩu mặc định: admin123)";
+        err.textContent = "❌ Sai mật khẩu Admin! (Mật khẩu mặc định: voquangman)";
         err.classList.remove("hidden");
       }
     }
